@@ -18,7 +18,7 @@ Pistevälille annetaan joko:
 - **MITTIS**: mittarintarkastusmatka metreinä, jolla päivitetään kalibrointi (vaikuttaa vain tulevaan)
 
 ## Jakso
-Kilpailu koostuu jaksoista (1–20 kpl).
+Kilpailu koostuu jaksoista (1~20 kpl).
 
 - Jakso alkaa lähdöstä tai JAT:n jälkeen.
 - Jakso päättyy JAT-vaihtopisteeseen (jakso-aikatarkastus) tai kilpailun lopussa M:ään.
