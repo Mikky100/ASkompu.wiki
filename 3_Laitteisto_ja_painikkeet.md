@@ -9,7 +9,7 @@ Tässä määrittelyssä logiikka erotetaan rautariippumattomaksi (core) ja raut
 - **Trip reset** (oma painike; ei pitkää painallusta)
 - **Jalkanollaus** (ulkoinen rinnakkaisnappi trip-resetille)
 
-Lisäksi tiekatkoa varten tarvitaan erillinen **TK-nappi** (tai muu selkeä, erillinen ohjaus), koska TK on kilpailutilanteessa kriittinen.
+Lisäksi tiekatkoa varten tarvitaan erillinen **TK-nappi**.
 
 ## Pitkät painallukset
 
@@ -29,3 +29,4 @@ Ylös/alas:
 - Puuttuvan vaihtopisteen/tuplapainalluksen korjaus
 - AT-pisteet (pisteiden tallennus ilman jakson pysäytystä)
 - Trip B / ulkoinen toinen trip
+- ajan manuaalinen korjaus
