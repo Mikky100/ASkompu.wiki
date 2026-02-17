@@ -1,3 +1,0 @@
-# Asetukset
-
-Pysyvä tallennus

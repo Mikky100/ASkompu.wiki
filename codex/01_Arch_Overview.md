@@ -1,3 +1,0 @@
-# Arkkitehtuuri
-
-UI → Logiikka → Tallennus

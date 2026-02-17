@@ -1,3 +1,0 @@
-# Aikalaskenta
-
-TIME, SPEED, TK

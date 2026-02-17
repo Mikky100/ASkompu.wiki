@@ -1,3 +1,0 @@
-# Datamallit
-
-PointSegment, Stage, Settings

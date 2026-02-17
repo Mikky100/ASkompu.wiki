@@ -1,3 +1,0 @@
-# Pisteet
-
-Jakso- ja kokonaispisteet
