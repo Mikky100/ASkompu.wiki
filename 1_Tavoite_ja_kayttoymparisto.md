@@ -11,8 +11,6 @@ Tavoitteet:
 - Tukea jaksoja, jotka päättyvät JAT-asemalle sekä kilpailun päätös maaliin (M).
 - Laskea virhepisteet **JAT- ja M-pisteillä** (myöhemmin myös AT:lla).
 - Tukea sekä **EMIT**-kilpailuja että **ei-EMIT**-kilpailuja.
-- Tukea tiekatko (TK) sääntöjen mukaisella tavalla (kuljettajan käynnistämä korvaava ajoaika 11/21/31 min).
+- Tukea tiekatko (TK) sääntöjen mukaisella tavalla (kilpailijan käynnistämä korvaava ajoaika 11/21/31 min).
 
 Projektin tavoitteena on mahdollisimman laaja hyödyntäminen. Kaupallinen käyttö on sallittua ja jopa toivottavaa (MIT-lisenssi).
-
-Laite ei ole sääntöjen vastainen; vastaavia laitteita on käytössä analogisina.
