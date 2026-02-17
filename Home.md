@@ -1,1 +1,1 @@
-Welcome to the ASkompu wiki!
+Tervetuloa avoimen autosuunnistus kompun Wiki-sivuille
