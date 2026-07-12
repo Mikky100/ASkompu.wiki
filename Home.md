@@ -17,6 +17,7 @@ Tämä Wiki on AS-kompu-projektin yhteinen suunnittelu- ja toteutusmäärittely.
 11. [Valikko ja syöttö](11_Valikko_ja_syotto)
 12. [Tiekatko (TK)](12_Tiekatko_TK)
 13. [Backlog ja rajaukset](13_Backlog_ja_rajaukset)
-14. [Codex Developer Spec – aloitus](Codex_00_Intro)
+14. [Navigointi ja kilpailutoiminnot – koottu määrittely](14_Navigointi_ja_kilpailutoiminnot)
+15. [Codex Developer Spec – aloitus](Codex_00_Intro)
 
 > Vinkki: GitHub Wikissä sivun nimi muodostuu tiedoston nimestä ilman `.md`-päätettä.
