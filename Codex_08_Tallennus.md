@@ -1,13 +1,39 @@
-# Codex Developer Spec – 08 Pysyvä tallennus
+# Codex Developer Spec – 08 Tallennus
 
-Tallennettavat avaimet:
+## Asetusvarasto
 
-- `calibrationK`
-- `lateFactor`, `earlyFactor`
-- `freezeSeconds`
-- `longPressDelayMs`, `repeatRateHz`
-- (valinnainen) viimeisin kilpailuprofiili (segmenttilista)
+```text
+SettingsRepository.load() -> PersistentSettings
+SettingsRepository.save(changedFields)
+```
 
-Kirjoituspolitiikka:
-- kirjoita vain kun arvo muuttuu
-- (toteutus) debounce / “apply” hetki valikosta poistuttaessa
+- `schemaVersion` on pakollinen.
+- Lataus validoi kaikki kentät.
+- Virheellinen kenttä palautetaan oletukseen rikkomatta muita kelvollisia kenttiä.
+- Kirjoita vain muuttuneet arvot.
+- UI tekee yhden hallitun kirjoituksen hyväksynnässä tai valikosta poistuttaessa.
+
+Pakolliset avaimet on lueteltu [datamallissa](Codex_02_Datamallit#persistentsettings).
+
+## Tapahtumavarasto
+
+```text
+EventRepository.append(EventRecord)
+EventRepository.markCancelled(eventId)
+EventRepository.readFrom(eventId | clockTime)
+```
+
+- Tapahtumat ovat append-only; peruminen merkitään eikä alkuperäistä riviä tarvitse poistaa.
+- JAT- ja maalioperaation `EventRecord` ja `StageResult` pitää tallentaa yhtenä loogisena transaktiona.
+- Takautuva uudelleenlaskenta saa lukea historiaa mutta ei hiljaisesti muuttaa alkuperäisiä havaintoja.
+
+## Runtime-palautus
+
+Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Rajapinnan SHOULD kuitenkin erottaa:
+
+- hitaasti muuttuvat pysyvät asetukset
+- kilpailuprofiili ja ajomääräys
+- tapahtumaloki
+- hetkellinen runtime-snapshot.
+
+Näin crash-safe snapshot voidaan lisätä muuttamatta core-malleja.

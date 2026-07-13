@@ -1,47 +1,48 @@
-# 12. Tiekatko (TK)
+# 12. Lisämääräys ja tiekatko
 
-Tiekatko on kilpailijan käytössä oleva toiminto, jolla korvataan yksi tai useampi pisteväli yhdellä korvaavalla ajoajalla.
+Lisämääräys ja tiekatko korvaavat aktiivisen tai tulevan pistevälialueen alkuperäisen TIME/SPEED-laskennan yhdellä TIME-määräyksellä. Ne eivät muuta tapahtumahistoriaa ennen valittua alkupistettä.
 
-## Periaate
+## 12.1 Avaaminen
 
-- TK käynnistetään TK-napilla.
-- TK alkaa **edellisen vaihtopisteen alusta** (eli sen pisteen alusta, jossa normaali pisteväli on alkanut).
-- TK:n aikana vaihtopistepainalluksia voidaan tehdä “tarvittava määrä heti tai myöhemmin”; nämä painallukset **ohitetaan** (ne vain siirtävät nykyistä vaihtopistettä eteenpäin, eivät muuta laskentaa).
-- TK päättyy, kun TK-nappia painetaan uudelleen **vaihtopisteessä, josta jatketaan normaaliin ajomääräykseen seuraavalle pistevälille**.
+Vaihtopistenapin pitkä painallus avaa valinnan:
 
-## TK-tavoiteajat ja eskalointi
+1. `LISÄMÄÄRÄYS` (oletus)
+2. `TIEKATKO`.
 
-TK käyttää tavoiteaikoja:
+Ylös/alas vaihtaa valintaa, oikea avaa ja vasen peruuttaa. Pitkä painallus ei muodosta vaihtopistettä. Erillistä TK-nappia ei ole.
 
-- 11 min → 21 min → 31 min
+## 12.2 Lisämääräys
 
-TK aktivoitaessa tavoite on 11 min.
+- Lisämääräys korvaa valitun pistevälin tai pistevälialueen ajoajalla.
+- Ajoaika on 1–3599 sekuntia ja näytetään muodossa `M:SS`.
+- `0:00` ei kelpaa.
+- Alku voi olla aktiivisen tai tulevan pistevälin alku.
+- Loppu on valittu myöhempi piste, mutta ei seuraavan JAT:n tai maalin jälkeen.
+- Muutos ei saa alkaa aktiivista pisteväliä edeltävästä menneisyydestä.
+- Jos aktiivinen pisteväli muuttuu, aikaero lasketaan heti uudelleen tallennetusta alkupisteen ajasta ja matkasta.
+- Tulevaa jaksoa koskeva laajempi muutos tehdään normaalina ajomääräyksen muokkauksena.
 
-Määritelmät:
+## 12.3 Tiekatko
 
-- `t_real_TK` = kulunut aika TK:n aloituksesta (s)
-- `TK_target` = aktiivinen tavoite (s)
+Syöttövirta:
 
-TK-delta:
+1. Valitaan korvaava ajoaika 11, 21 tai 31 minuuttia; oletus on 11.
+2. Näytetään aktiivisen pistevälin alku, esimerkiksi `33-34`.
+3. Alkupiste on aina aktiivisen pistevälin alku.
+4. Ylös/alas valitsee loppupisteen.
+5. Loppupiste ei saa olla seuraavan JAT:n tai maalin jälkeen.
+6. Oikea hyväksyy ja vasen peruuttaa.
 
-- `delta_TK = TK_target - t_real_TK`
+TK alkaa aktiivisen pistevälin tallennetusta alkupisteestä ja korvaa valitun alueen yhdellä TIME-määräyksellä. Se voi siten korvata myös jo käynnissä olevan SPEED-määräyksen.
 
-Eskalointi:
+Kompu käsittelee vain laskennan ja tapahtumalokin. Se ei käsittele tiekatkon syytä, kilpailukorttia tai kilpailunjärjestäjälle tehtävää ilmoitusta.
 
-- kun `delta_TK` saavuttaa 0 ja olisi menossa negatiiviseksi (myöhä), tavoite vaihtuu heti seuraavaan:
-  - 11 → 21
-  - 21 → 31
-- 31 min jälkeen tavoite ei enää kasva; delta saa mennä negatiiviseksi.
+## 12.4 Laskenta ja tallennus
 
-Pistenäyttö TK-tilassa näyttää `delta_TK` sekunteina (desimaalit pois kuten muualla).
+- Korvaava ihanneaika on täsmälleen valittu 11, 21 tai 31 minuuttia.
+- Alueen alkuperäisiä määräyksiä ei käytetä aikaerolaskennassa hyväksymisen jälkeen.
+- Hyväksyntä tallentaa alkuperäiset ja uudet määräykset, alku- ja loppupisteen sekä hyväksyntäajan.
+- Aktiivisen alueen aikaero lasketaan uudelleen tallennetusta alkupisteestä.
+- JAT tai maali päättää alueen viimeistään kyseisessä pisteessä.
 
-## TK:n päättyminen ja ilmoitus
-
-Kun TK päätetään:
-
-- näytetään 10 s ajan teksti `TK11min` tai `TK21min` tai `TK31min` sen mukaan, mikä tavoite oli aktiivinen päättymishetkellä
-- tämän jälkeen normaali TIME/SPEED-laskenta jatkuu siitä vaihtopisteestä, jossa TK päätettiin
-
-## Jakson päättyminen TK-tilassa
-
-Jos jakso päättyy (JAT/M) TK:n ollessa aktiivinen, TK päättyy siinä.
+Vanha automaattinen 11 → 21 → 31 minuutin eskalointimalli ei kuulu tähän määrittelyyn; käyttäjä valitsee tavoiteajan hyväksynnässä.

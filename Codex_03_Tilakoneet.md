@@ -1,34 +1,67 @@
 # Codex Developer Spec – 03 Tilakoneet
 
-## Päätilat (konseptitaso)
+## Kilpailun päätilakone
 
-- `IDLE` (ennen lähtöä / odotus)
-- `RUNNING` (jakso käynnissä)
-- `STOPPED_AT_JAT` (jakso päättynyt JAT:ssa)
-- `WAIT_START` (lähtöaika syötetty, odotetaan ja delta elää)
-- `FINISHED` (M painettu)
+```text
+IDLE
+  └─ start time accepted ─> WAIT_START
 
-Tilat voidaan yhdistää toteutuksessa, mutta käyttäytyminen pitää säilyä.
+WAIT_START
+  ├─ now reaches start ───> RUNNING
+  └─ start time edited ───> WAIT_START (recalculate)
 
-## TK-tila (ortogonaalinen)
+RUNNING
+  ├─ NORMAL point ────────> RUNNING (next segment)
+  ├─ JAT point ───────────> JAT_RESULT
+  └─ FINISH_M point ──────> FINISHED
 
-TK on “mode”, joka voi olla aktiivinen RUNNING-tilassa:
+JAT_RESULT
+  ├─ timeout/right ───────> EDIT_START_TIME
+  └─ resultSeconds == 0 ──> EDIT_START_TIME
 
-- `TK_OFF`
-- `TK_ON(target=11)`
-- `TK_ON(target=21)`
-- `TK_ON(target=31)`
+EDIT_START_TIME
+  ├─ accepted future time -> WAIT_START
+  ├─ accepted past time ──> RUNNING (recalculate)
+  └─ rejected ────────────> previous accepted state
+```
 
-TK eskaloituu automaattisesti, kun tavoiteaika loppuu ja oltaisiin myöhässä.
+## JAT-siirtymä
 
-## Siirtymien avainsäännöt
+JAT-tapahtuma on jakamaton domain-operaatio:
 
-- L:ssä ei painallusta. RUNNING alkaa kellon mukaan.
-- Vaihtopistepainallus:
-  - jos NORMAL → seuraava segmentti
-  - jos JAT → STOPPED_AT_JAT + pisteet talteen + freeze
-  - jos M → FINISHED + pisteet talteen + freeze + total
-- Lähtöajan hyväksyntä JAT:lla:
-  - siirtyy WAIT_START, jossa delta alkaa elää heti.
-- Jos lähtöaika on jo mennyt:
-  - delta hyppää myöhälle välittömästi.
+1. päätä pisteväli ja jakso
+2. ota `arrivalClockTime` painalluksen tapahtuma-ajasta
+3. kopioi `deltaMs` kenttään `finalDeltaMs`
+4. luo `StageResult` ja JAT-`EventRecord`
+5. aseta `competitionState = JAT_RESULT`
+6. aseta tulosvaiheen monotoninen päättymisaika.
+
+UI jäädyttää tuloajan ja aikaeron `JAT_RESULT`-tilan ajaksi. Ihanneaika ei ole erillinen näyttöarvo.
+
+## UI-tilat
+
+Päätilan päällä MAY olla yksi UI-tila:
+
+```text
+DRIVE_VIEW | MAIN_MENU | EDIT_ORDER | EDIT_START_TIME |
+AT_OVERLAY | POINT_UNDO_PROMPT | ADDITIONAL_ORDER_MENU |
+ROAD_BREAK_MENU | RESULT_VIEW
+```
+
+AT_OVERLAY ei muuta `CompetitionState`-arvoa. Trip reset käsitellään kaikissa UI-tiloissa.
+
+## Normaali vaihtopiste ja undo
+
+NORMAL-piste luo `PointUndoSnapshot`-arvon ja kolmen sekunnin määräajan. Vasen määräajan sisällä palauttaa snapshotin ja merkitsee tapahtuman perutuksi. JAT- ja maalisnapshotia ei voi perua.
+
+## AT
+
+AT luo tapahtuman ja overlayn. Toinen AT kolmen sekunnin sisällä peruu edellisen. Overlay poistuu matkaehdon täyttyessä, mutta laskenta jatkuu koko ajan.
+
+## Lisämääräys/TK
+
+Pitkä vaihtopistepainallus avaa UI-valinnan eikä muodosta domainin vaihtopistettä. Hyväksytty `SegmentOverride` lasketaan aktiiviselle tai tulevalle alueelle. Erillistä `TK_ON`-kilpailutilaa tai automaattista eskalointia ei käytetä.
+
+## Näytön virta
+
+`displayOn` on portin tila, ei kilpailun päätila. `displayOn=false` estää piirtämisen mutta ei tick-, pulssi- tai painiketapahtumien käsittelyä.

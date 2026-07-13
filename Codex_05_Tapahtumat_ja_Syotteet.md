@@ -1,22 +1,62 @@
-# Codex Developer Spec – 05 Syöte- ja tapahtumamalli
+# Codex Developer Spec – 05 Tapahtumat ja syötteet
+
+## ButtonId
+
+```text
+UP | DOWN | LEFT | RIGHT | POINT | AT | TRIP_RESET | FOOT_RESET
+```
+
+Erillistä `TK`-painiketta ei ole.
 
 ## ButtonEvent
 
-- `buttonId` (UP/DOWN/LEFT/RIGHT/POINT/TRIP/TK/FOOTRESET)
-- `eventType` (PRESS/RELEASE/LONG_REPEAT/LONG_START)
-- `timestamp`
+```text
+buttonId: ButtonId
+eventType: PRESS | RELEASE | LONG_START | LONG_REPEAT
+clockTime: ClockTime
+monotonicTime: MonotonicTime
+```
 
-Pitkä painallus UP/DOWN:
-- toteutus voi lähettää “repeat”-tapahtumia corelle tai hoitaa rullauksen UI:ssa; tärkeintä on, että UI-käytös vastaa speksiä.
+Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semanttiset tapahtumat.
 
-## SpeedPulseEvent
+### Erityissäännöt
 
-- `pulseCount` (increment)
-- `timestamp`
+- `POINT RELEASE` ennen pitkän painalluksen rajaa: normaali vaihtopistetapahtuma.
+- `POINT LONG_START`: avaa lisämääräys/TK-valinnan; seuraava release ei muodosta pistettä.
+- `AT RELEASE`: AT-tapahtuma.
+- `TRIP_RESET` ja `FOOT_RESET`: sama domain-toiminto; nollaus on voimassa painalluksen ajan ja kertymä alkaa vapautuksesta, jos portti toteuttaa painettuna pidettävän nollauksen.
+- `UP/DOWN LONG_REPEAT`: yksi vakio toistonopeus.
+- `LEFT LONG_START`: keskeytä nykyinen UI-toiminto sen vahvistussäännön mukaan.
 
-Portti voi myös muuntaa pulssit suoraan metreiksi ja lähettää `DistanceIncrementEvent(meters)`.
+## DistancePulseEvent
+
+```text
+pulseCount: uint32
+reverseActive: bool
+clockTime: ClockTime
+monotonicTime: MonotonicTime
+```
+
+Portti MAY muuntaa pulssit fixed-point-matkaksi:
+
+```text
+DistanceIncrementEvent {
+  distanceFixed: signed int64
+  clockTime
+  monotonicTime
+}
+```
+
+Peruutus tuottaa negatiivisen lisäyksen.
+
+## ReverseSignalEvent
+
+Peruutussignaalin muutos tallennetaan erillisenä tapahtumana, jotta historia voidaan laskea uudelleen.
 
 ## TickEvent
 
-- säännöllinen “aika etenee” (esim. 20–50 Hz)
-- core käyttää vain `now`-aikaa; tick voi olla tyhjä, kunhan `now` päivittyy.
+Core saa monotonisen ja kellonajan jokaisessa stepissä. Tyhjä tick MAY ajaa tilakoneen aikarajat, lähtöhetken, painikepromptien vanhenemisen ja UI-ajastimet. Suositeltu step-taajuus on porttikohtaisesti 20–50 Hz.
+
+## Tapahtumajärjestys
+
+Saman stepin tapahtumat käsitellään `monotonicTime`-järjestyksessä. Jos aikaleimat ovat samat, portti säilyttää havaintojärjestyksen. JAT:n tuloaika tulee `POINT RELEASE` -tapahtumasta, ei sitä seuraavasta tickistä.

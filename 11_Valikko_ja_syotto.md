@@ -1,67 +1,96 @@
 # 11. Valikko ja syöttö
 
-Valikon kautta syötetään:
+## 11.1 Yhteinen navigointimalli
 
-- pistevälien määritykset (TIME/SPEED) sekä JAT ja mittis
-- kellonaika
-- matkamittauksen kalibrointikerroin (ja mittis-päivitys)
-- jaksojen pisteet ja kokonaispisteet
-- myöhemmin muita asetuksia
+| Painike | Valikossa | Numerosyötössä |
+|---|---|---|
+| Ylös | edellinen kohta | kasvata arvoa |
+| Alas | seuraava kohta | pienennä arvoa |
+| Oikea | avaa tai hyväksy | seuraava kenttä tai hyväksy |
+| Vasen | palaa | edellinen kenttä tai hylkää |
+| Pitkä vasen | keskeytä toiminto ja palaa ajonäyttöön | sama, tarvittaessa vahvistuksella |
 
-## Pistevälien syöttö – UI-virta
+Ajonäytössä ylös avaa päävalikon viimeisestä ja alas ensimmäisestä kohdasta. Päävalikko kiertää. Erillistä Menu-, OK- tai Takaisin-painiketta ei ole.
 
-Syöttö tehdään järjestyksessä 1,2,3… ja käyttäjä tietää ajomääräyksestä, mitkä pisteet ovat JAT.
+## 11.2 Päävalikko
 
-### Vaihe 1: Aika vai nopeus
+Vähimmäissisältö:
 
-Laite ehdottaa ensin **AIKA**. Ylös/alas vaihtaa **NOPEUS**-tilaan.
+1. ajomääräys ja pistevälit
+2. kilpailutyyppi ja JAT-tyypit
+3. kellonaika ja lähtöajan korjaus
+4. mittarikerroin ja mittis
+5. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
+6. näyttöasetukset
+7. painike- ja muut järjestelmäasetukset.
 
-Valittu teksti jää ruutuun ja sen oikealle puolelle tulee:
+Näyttöasetukset:
 
-- AIKA: `00:00`
-- NOPEUS: `00`
+- näyttöprofiili
+- näyttöselitteet pois/päälle
+- aikaeron muoto: sekunnit / minuutit ja sekunnit
+- trip-tarkkuus: 1 m / 10 m / automaatti.
 
-### Vaihe 2: Numerosyöttö
+Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edistyneeseen valikkoon.
 
-- Kursori aloittaa vasemmanpuoleisesta numerosta.
+## 11.3 Pistevälien syöttö
+
+Syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
+
+### Vaihe A: määräystyyppi
+
+- Oletus on `AIKA`.
+- Ylös/alas vaihtaa `AIKA` ↔ `NOPEUS`.
+- Oikea siirtyy arvoon.
+
+### Vaihe B: arvo
+
+| Tyyppi | Syöttö | Validointi | Ajonäyttö |
+|---|---|---|---|
+| `TIME` | minuutit ja sekunnit | 1–3599 s | `M:SS`, esimerkiksi `3:40` |
+| `SPEED` | kokonaisluku | > 0 km/h | esimerkiksi `42` |
+| `MITTIS` | kokonaiset metrit | > 0 m | ei ajonäytön pisteväliarvona |
+
+- Kursori aloittaa vasemmanpuoleisesta muokattavasta numerosta.
 - Ylös/alas muuttaa numeroa.
-- Oikea siirtää seuraavaan numeroon.
-- Vasen palaa edelliseen kenttään (ja edelleen taaksepäin).
+- Oikea siirtyy seuraavaan numeroon.
+- Vasen palaa edelliseen numeroon tai määräystyyppiin.
+- Pitkä ylös/alas käyttää yhtä parametroitavaa toistonopeutta.
+- Nollamääräystä ei voi hyväksyä.
 
-Pitkä painallus ylös/alas: nopeampi rullaus (yksi taso, parametroitava).
+Syöttö voi käyttää kiinteitä numeropaikkoja, mutta katselu- ja ajonäkymä jättää minuutin etunollan pois.
 
-### Vaihe 3: Valinta numerosyötön jälkeen
+### Vaihe C: jatkotoiminto
 
-Kun viimeinen numero on ohitettu, tarjotaan valinta:
+Viimeisen numeron jälkeen valitaan:
 
-- oletus: **Seuraava**
-- alas: **JAT**
-- alas: **Mittis**
-(ylös vastaavasti takaisin)
+1. `SEURAAVA` (oletus)
+2. `JAT`
+3. `MITTIS`
+4. `MAALI`, kun ajomääräys päätetään.
 
-Hyväksyntä oikealla:
+Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaiset parametrit. `MITTIS` luo seuraavaksi erityisen `MITTIS`-segmentin ja avaa referenssimatkan syötön.
 
-- Seuraava → syötä seuraava pisteväli
-- JAT → siirry JAT:n jälkeiseen valintaan
-- Mittis → syötä mittiksen matka metreinä (näyttö `0000`, sama kursorimalli)
+## 11.4 Ajomääräyksen muokkaus
 
-### 0-esto
+- Ennen kilpailua muokkaus alkaa ensimmäisestä pistevälistä.
+- Kilpailun aikana muokkaus alkaa aktiivisesta pistevälistä.
+- Yksittäinen aktiivinen tai tuleva pisteväli voidaan korjata.
+- Hyväksytty muutos jää voimaan eteenpäin siirryttäessä.
+- Pitkä vasen hylkää vain keskeneräisen pistevälimuutoksen kilpailun aikana.
+- Jos keskeneräisessä ajomääräyksessä ei ole maalia, pitkä vasen kysyy keskeytyksen: vasen = ei, oikea = kyllä.
+- Valmiita arvoja voi selata read-only-tilassa; vasen MAY avata valitun kohdan muokkaukseen.
 
-- `00:00` ja `00` km/h ei saa hyväksyä (estetään syöttövirhe).
-- Myös mittiksen `0000` estetään.
+## 11.5 JAT-lähtöajan syöttö
 
-## JAT:n jälkeinen valinta
+- Näytetään ehdotettu `HH:MM:00`.
+- Kursori on minuuteissa.
+- Ylös/alas muuttaa aikaa yhden minuutin ja tunnit vaihtuvat ylivuodossa.
+- Oikea hyväksyy, paitsi `EMIT_JAT_OFFSET`, jossa vaihtopiste hyväksyy.
+- Vasen hylkää muutoksen.
+- Näytöllä MAY näkyä pienempänä nykyinen kellonaika, JAT-tuloaika ja lopullinen aikaero.
+- Hyväksymisen jälkeen JAT-tuloaika poistuu näytöltä.
 
-Kilpailutyypin mukaan:
+## 11.6 Lisämääräys ja tiekatko
 
-- EMIT: AUTO+2min / ULA
-- ei-EMIT: ULA / ULA+2min
-
-ULA-aika syötetään ja laite ehdottaa tasaminuuttia (20 s -säännön mukaan).
-
-## Asetettujen arvojen selailu
-
-Kun syöttö on valmis:
-
-- käyttäjä voi selata asetettuja arvoja (read-only)
-- vasen palaa tarvittaessa muokkaustilaan (toteutuskohtainen, mutta periaate: selailu on mahdollista)
+Vaihtopisteen pitkä painallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan. Ylös/alas vaihtaa, oikea avaa ja vasen peruuttaa. Varsinaiset säännöt ovat sivulla [Lisämääräys ja tiekatko](12_Tiekatko_TK).

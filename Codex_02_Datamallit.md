@@ -1,43 +1,141 @@
-# Codex Developer Spec – 02 Datamallit (suositus)
+# Codex Developer Spec – 02 Datamallit
+
+Kenttien nimet ovat suositeltuja vakaita tunnisteita. Toteutus voi käyttää eri ohjelmointikielen syntaksia, mutta merkitys ja yksiköt pitää säilyttää.
 
 ## Enumeroinnit
 
-- `SegmentType`: TIME, SPEED, MITTIS
-- `PointType`: NORMAL, JAT, FINISH_M
-- `CompetitionType`: EMIT, NON_EMIT
-- `PostJATStartType`: ULA, ULA_PLUS_2, AUTO_PLUS_2
+```text
+SegmentType       = TIME | SPEED | MITTIS
+PointType         = NORMAL | JAT | FINISH_M
+CompetitionType   = EMIT | NON_EMIT
+JatType           = MANNED_JAT | EMIT_JAT_OFFSET | EMIT_MLA | EMIT_ULA
+CompetitionState  = IDLE | WAIT_START | RUNNING | JAT_RESULT |
+                    EDIT_START_TIME | FINISHED
+TripDisplayMode   = METER | TEN_METER | AUTO
+TimeDeltaFormat   = SECONDS | MINUTES_SECONDS
+DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
+```
 
-## SegmentDefinition (ajomääräysdata)
+## SegmentDefinition
 
-- `segmentIndex` (1..N)
-- `segmentType` (TIME/SPEED/MITTIS)
-- `value`:
-  - TIME: sekuntia
-  - SPEED: km/h (int)
-  - MITTIS: metrejä (int)
-- `pointTypeAtEnd`: NORMAL / JAT / FINISH_M
-- `postJATStartType` (vain jos pointTypeAtEnd == JAT)
+```text
+segmentIndex: uint16
+startPointIndex: uint16
+endPointIndex: uint16
+segmentType: SegmentType
+value:
+  TIME   -> durationSeconds: uint16       # 1..3599
+  SPEED  -> speedKmh: uint16              # > 0
+  MITTIS -> referenceDistanceM: uint32    # > 0
+pointTypeAtEnd: PointType
+jatType: optional<JatType>
+jatOffsetMinutes: optional<int16>
+```
 
-## RuntimeState (ajon aikainen tila)
+## RuntimeState
 
-- `competitionType`
-- `currentSegmentIndex`
-- `stageIndex` (jakso nro)
-- `stageActive` (bool)
-- `stageStartClockTime` (timestamp, myös jos mennyt ohi)
-- `delta_ms` (ihanne - toteutunut)
-- `t_real_ms` (jakson toteutunut)
-- `t_ideal_ms` (jakson ihanne)
-- `segmentDistance_m` (sisäinen matka edellisestä vaihtopisteestä)
-- `calibrationK` (float/double tai fixed-point)
-- `tkActive` (bool)
-- `tkTargetSeconds` (660/1260/1860)
-- `tkStartTimestamp`
-- `freezeUntilTimestamp` (jos freeze on päällä)
+```text
+competitionState: CompetitionState
+competitionType: CompetitionType
+currentSegmentIndex: uint16
+stageIndex: uint16
+
+stageStartClockTime: optional<ClockTime>
+tRealMs: int64
+tIdealMs: int64
+deltaMs: int64
+
+physicalDistanceFixed: int64
+stageDistanceFixed: int64
+segmentDistanceFixed: int64
+tripDistanceFixed: int64
+speedFilteredKmhFixed: int32
+reverseActive: bool
+
+arrivalClockTime: optional<ClockTime>
+finalDeltaMs: optional<int64>
+jatResultUntilMono: optional<MonotonicTime>
+proposedStartClockTime: optional<ClockTime>
+acceptedStartClockTime: optional<ClockTime>
+
+pendingPointUndo: optional<PointUndoSnapshot>
+activeOverride: optional<SegmentOverride>
+```
+
+Matka-arvot käyttävät yhtä dokumentoitua fixed-point-yksikköä, esimerkiksi sadasosamillimetriä.
 
 ## PersistentSettings
 
-- pisteytyskertoimet: `lateFactor`, `earlyFactor`
-- UI: `freezeSeconds`, `longPressDelayMs`, `repeatRateHz`
-- layout-profiili valinta (valinnainen)
-- `calibrationK`
+```text
+schemaVersion: uint16
+mmPerPulseFixed: int64
+lateFactor: uint16
+earlyFactor: uint16
+
+debounceMs: uint16                 # default 35
+pointLongPressMs: uint16           # default 1200
+longPressDelayMs: uint16
+repeatRateHz: uint16
+
+displayProfile: DisplayProfileId
+showWidgetLabels: bool             # default false
+timeDeltaFormat: TimeDeltaFormat   # default SECONDS
+jatResultSeconds: uint8            # 0..20, default 5
+atDisplayDistanceM: uint8          # 1..20, default 10
+
+tripDisplayMode: TripDisplayMode
+tripAutoLowKmh: uint8              # default 29
+tripAutoHighKmh: uint8             # default 31
+tripAutoDwellMs: uint16            # default 1500
+```
+
+Validointi MUST varmistaa `tripAutoLowKmh < tripAutoHighKmh`.
+
+## SegmentOverride
+
+```text
+overrideType: ADDITIONAL_ORDER | ROAD_BREAK
+startSegmentIndex: uint16
+endPointIndex: uint16
+replacementDurationSeconds: uint16
+originalDefinitions: SegmentDefinition[]
+acceptedClockTime: ClockTime
+```
+
+TK:n sallitut kestot ovat 660, 1260 ja 1860 sekuntia.
+
+## EventRecord
+
+```text
+eventId: uint64
+eventType: DomainEventType
+clockTime: ClockTime
+monotonicTime: MonotonicTime
+stageIndex: uint16
+segmentIndex: uint16
+competitionTimeMs: int64
+tIdealMs: int64
+deltaMs: int64
+physicalDistanceFixed: int64
+stageDistanceFixed: int64
+segmentDistanceFixed: int64
+tripDistanceFixed: int64
+speedKmhFixed: int32
+reverseActive: bool
+payload: typed event payload
+cancelled: bool
+```
+
+JAT-payload sisältää vähintään `arrivalClockTime`, `finalDeltaMs`, `StageResult`-tunnisteen ja JAT-tyypin.
+
+## StageResult
+
+```text
+stageIndex: uint16
+endPointType: JAT | FINISH_M
+endClockTime: ClockTime
+finalDeltaSeconds: int64
+lateSeconds: uint64
+earlySeconds: uint64
+points: uint64
+```

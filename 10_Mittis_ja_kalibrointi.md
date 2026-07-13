@@ -1,27 +1,44 @@
-# 10. Mittis ja kalibrointi
+# 10. Mittis, kalibrointi ja pysyvät asetukset
 
-Mittis (mittarintarkastusmatka) ilmoitetaan ajomääräyksessä ja syötetään pistevälien syötön seassa “mittis”-valintana.
+## 10.1 Mittis
 
-## Kalibroinnin periaate
+Mittis eli mittarintarkastusmatka määritellään ajomääräyksessä metreinä. Se syötetään pistevälien yhteydessä `MITTIS`-tyyppinä.
 
-- Sisäinen matkamittaus tuottaa mitatun matkan `D_meas` (metreinä) mittiksen aikana.
-- Ajomääräys kertoo todellisen matkan `D_ref`.
+- `D_meas`: kalibroidulla nykyarvolla mitattu matka mittiksen aikana
+- `D_ref`: ajomääräyksen ilmoittama todellinen matka.
 
-Kalibrointikerroin päivitys:
+```text
+K_new = K_old × (D_ref / D_meas)
+```
 
-- `K_new = K_old * (D_ref / D_meas)`
+Päivitys vaikuttaa vain tuleviin matkapulsseihin. Aiemmin tallennettuja matkoja, tapahtumia, aikaeroja tai pisteitä ei muuteta.
 
-## Vaikutus
+## 10.2 Mittarikerroin
 
-- Päivitys vaikuttaa **vain tulevaan** (ei taannehtivaa korjausta).
+Käyttäjälle mittarikerroin esitetään millimetreinä per pulssi:
 
-## Pysyvä tallennus
+```text
+1000 = 1000 mm/pulssi = 1 m/pulssi
+```
 
-Laite tallentaa pysyvästi (vähintään):
+Tiheä ABS-signaali voi vaatia desimaalitarkkuutta. Sisäinen arvo SHOULD tallentaa fixed-point-muodossa, esimerkiksi sadasosamillimetreinä per pulssi. Ulkoista pulssinpuolittajaa ei oleteta, mutta anturin sähköinen sovitus on porttikohtainen.
 
-- kalibrointikerroin
-- pisteytyskertoimet (late/early)
-- UI-parametrit (freezeSeconds, longPressDelayMs, repeatRateHz, rullausnopeus)
-- (valinnainen) viimeisin kilpailuprofiili
+## 10.3 Pysyvät asetukset
 
-Käynnistyksessä arvot luetaan pysyvästä muistista.
+| Ryhmä | Avaimet |
+|---|---|
+| Kalibrointi | `mmPerPulseFixed` |
+| Pisteytys | `lateFactor`, `earlyFactor` |
+| Painikkeet | `longPressDelayMs`, `repeatRateHz`, `pointLongPressMs`, `debounceMs` |
+| Näyttö | `displayProfile`, `showWidgetLabels`, `timeDeltaFormat`, `jatResultSeconds`, `atDisplayDistanceM` |
+| Trip-näyttö | `tripDisplayMode`, `tripAutoLowKmh`, `tripAutoHighKmh`, `tripAutoDwellMs` |
+| Kilpailu | viimeisin kilpailutyyppi ja MAY viimeisin ajomääräysprofiili |
+
+Kaikilla asetuksilla MUST olla validoitu oletusarvo. Tallennuksessa käytetään skeemaversiota, jotta vanhat asetukset voidaan migroida tai palauttaa turvallisesti oletuksiin.
+
+## 10.4 Kirjoituspolitiikka
+
+- Pysyvään muistiin kirjoitetaan vain arvon muuttuessa.
+- Valikkoarvo kirjoitetaan hyväksynnässä tai hallitusti valikosta poistuttaessa.
+- Tiheästi muuttuvaa runtime-dataa ei kirjoiteta jokaisella tickillä.
+- Virheellinen tai tuntematon arvo korvataan oletuksella ja kirjataan diagnostiikkaan.

@@ -1,27 +1,45 @@
-# Codex Developer Spec – 09 TK-laskenta (tiekatko)
+# Codex Developer Spec – 09 Lisämääräys ja tiekatko
 
-TK on kuljettajan käynnistämä “korvaava ajoaika”, joka ohittaa segmenttejä.
+Molemmat toteutetaan `SegmentOverride`-oliona. Erillistä TK-painiketta, `TK_ON`-tilaa tai automaattista 11→21→31-eskalointia ei ole.
 
-## Alustus
+## Avaaminen
 
-- TK käynnistyy TK-napista.
-- TK alkaa edellisen vaihtopisteen alusta (viimeisin “segment start”).
+`POINT LONG_START` avaa UI-valinnan ja merkitsee painalluksen kulutetuksi. Saman painalluksen release ei saa tuottaa `PointReached`-tapahtumaa.
 
-## Tavoite ja eskalointi
+## Validointi
 
-- target 11 min (660 s)
-- jos target päättyy ja oltaisiin myöhässä → 21 min (1260 s)
-- samoin → 31 min (1860 s)
+```text
+startSegmentIndex >= currentSegmentIndex
+endPointIndex > startPointIndex
+endPointIndex <= nextJatOrFinishPointIndex
+replacementDurationSeconds in 1..3599
+```
 
-## Ohitetut vaihtopistepainallukset
+Lisäksi:
 
-TK:n aikana POINT-nappi:
-- vain kasvattaa `currentSegmentIndex` (kuluttaa segmenttejä)
-- ei muuta ihannetta TIME/SPEED-määritelmien mukaan
+- aktiivisen alueen alku on aktiivisen pistevälin tallennettu alku
+- muutos ei saa alkaa aktiivista pistettä edeltävästä historiasta
+- TK-kesto kuuluu joukkoon `{660, 1260, 1860}`.
 
-## Päättyminen
+## Hyväksyntä
 
-TK-nappi uudelleen vaihtopisteessä:
-- TK off
-- bannerText = TK11min / TK21min / TK31min 10 s ajan
-- normal segment processing jatkuu tästä pisteestä
+```text
+applyOverride(override):
+  preserve original segment definitions in override
+  replace selected range with one TIME target
+  append override event
+  if range is active:
+    recalculate from stored start-point snapshot
+```
+
+Alkuperäisiä määritelmiä ei hävitetä, jotta muutos voidaan näyttää lokissa ja myöhempi korjaustoiminto voidaan toteuttaa.
+
+## Näyttö
+
+Syöttö näyttää:
+
+- lisämääräyksen ajan muodossa `M:SS`, tai TK-valinnan `11`, `21`, `31`
+- alku- ja loppupisteen
+- hyväksyntä- ja peruutusohjeet.
+
+Ajonäyttö käyttää hyväksymisen jälkeen normaalia TIME-aikaeroa. Erillistä TK-deltaa tai `TK11min`-jälkibanneria ei nykyisessä määrittelyssä vaadita.

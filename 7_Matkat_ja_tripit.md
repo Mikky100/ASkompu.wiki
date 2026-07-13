@@ -1,18 +1,45 @@
 # 7. Matkat ja tripit
 
-## Sisäinen matka (laskentaan)
+Sisäiset laskentamatkat ja käyttäjän trip ovat toisistaan riippumattomia. Tripin nollaus ei koskaan muuta aikaeroa tai pisteitä.
 
-Laskenta käyttää omaa sisäistä matkamittausta, joka perustuu nopeussignaalin pulssiin ja kalibrointikertoimeen.
+## 7.1 Sisäiset matkat
 
-- Sisäinen pistevälimatka `s_segment` nollataan aina vaihtopistepainalluksessa.
-- SPEED-laskenta käyttää `s_segment`-matkaa.
-- Sisäiseen matkaan ei saa vaikuttaa kilpailijan trip-reset tai jalkanollaus.
+| Arvo | Kooditunniste | Käyttö |
+|---|---|---|
+| Fyysinen kokonaismatka | `physicalDistance` | tapahtumaloki ja diagnostiikka |
+| Jakson kilpailumatka | `stageDistance` | jakson laskenta ja historia |
+| Pistevälimatka | `segmentDistance` | aktiivisen SPEED-pistevälin ihanneaika |
+| Käyttäjän trip | `tripDistance` | kilpailijan vapaasti nollattava näyttöarvo |
 
-## Trip
+- Matka perustuu matkapulsseihin ja kalibroituun millimetriä/pulssi-arvoon.
+- `segmentDistance` nollataan normaalissa vaihtopisteessä.
+- Jakson fyysinen nollapiste määräytyy [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaan.
+- Peruutussignaalin ollessa aktiivinen pulssi vähentää matkaa.
+- Sisäiset arvot säilytetään näyttötarkkuutta paremmalla tarkkuudella.
 
-Trip on kilpailijan vapaa matkamittari:
+## 7.2 Trip
 
-- Trip reset / jalkanollaus nollaa Tripin
-- Trip ei vaikuta ihanneaikaan eikä pisteisiin
+- Trip reset ja jalkanollaus nollaavat tripin ilman vahvistusta kaikissa käyttötiloissa.
+- Trip ei vaikuta ihanneaikaan, aikaeroon, SPEED-laskentaan tai pisteisiin.
+- Paikallisen ulkoisen trip-painikkeen aikana trip pysyy nollassa ja alkaa kertyä vapautuksesta.
+- JAT:ssa trip nollataan määritellyn fyysisen nollapisteen mukaisesti. Jos lähtöaikaa ei vielä ole hyväksytty, trip voidaan nollata JAT-painalluksessa ja aina uudelleen varsinaisessa ULA/MLA-lähtöpisteessä.
+- Takautuva lähtöajan korjaus ei nollaa tripiä eikä siirrä sen fyysistä nollapistettä.
 
-Backlog: toinen trip (Trip B) ja mahdollisuus nollata se jalkanollauksella.
+## 7.3 Tripin näyttö
+
+Trip näytetään kilometreinä neljällä numerolla. Tarkkuusvaihtoehdot ovat `METER`, `TEN_METER` ja `AUTO`; täydellinen formaatti ja automaattirajat määritellään sivulla [Näyttö ja käyttöliittymä](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
+
+Näyttötarkkuus ei muuta sisäistä `tripDistance`-arvoa.
+
+## 7.4 Ulkoinen tripnäyttö, vaihe 2
+
+- Ensimmäinen toteutus toimii ilman ulkoista näyttöä.
+- Ulkoinen näyttö näyttää vain nelinumeroisen tripin.
+- Liitäntä on alle metrin kaapelilla, alustavasti I²C tai SPI.
+- CAT6/RJ45 MAY toimia fyysisenä kaapelina, mutta liitäntä ei ole Ethernet ja se merkitään selvästi.
+- Näyttö saa virran AS-kompulta eikä sitä kytketä virtojen ollessa päällä.
+- Paikallinen kytkin valitsee 1 m / 10 m tarkkuuden.
+- Paikallinen nollauspainike ja jalkanollaus ohjaavat samaa trip-nollaustapahtumaa.
+- Päivitystaajuus on vakio; tarkka rajapinta ja häiriönsieto ovat backlogissa.
+
+Trip 2 on erillinen myöhempi toiminto. Se ei ole sama asia kuin laskennan sisäinen pistevälimatka.

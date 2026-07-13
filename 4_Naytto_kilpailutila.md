@@ -1,22 +1,118 @@
-# 4. Näyttö kilpailutilassa
+# 4. Näyttö ja käyttöliittymä
 
-Näyttö jaetaan neljään pääalueeseen (“kvadrantti”), jotka on voitava siirtää parametreilla:
+Tämä sivu on kaikkien näyttöformaattien, ajonäkymien ja näyttöparametrien ensisijainen määrittely.
 
-- jokaisella widgetillä on `(x, y, w, h)` prosentteina näytön koosta
-- sekä `fontScale`/tyyliparametri
+## 4.1 Periaatteet
 
-Neljä pääelementtiä:
+- Ajonäytön arvot ovat suuria, oikeista reunoista tai merkkipaikoista vakaita ja ilman yksiköitä.
+- Normaalitilassa ei näytetä otsikoita `TRIP`, `AIKAERO`, `KELLO` tai `PISTEVÄLIT`.
+- `showWidgetLabels=true` näyttää samat otsikot himmeinä ilman yksiköitä. Selitteet eivät saa muuttaa numeroiden paikkaa tai kokoa.
+- Arvot käyttävät tasalevyisiä numeroita.
+- Näyttö ei käytä jatkuvia animaatioita. Wikin erikseen määräämä vilkutus on poikkeus.
+- Aikaeron, tripin, kellon sekä nykyisen ja seuraavan pistevälin paikat pysyvät profiilin sisällä samoina.
 
-1. **Kello / aika**
-2. **Pistenäyttö (delta sekunteina)**
-3. **Trip**
-4. **Nykyisen ja tulevan pistevälin tieto** (TIME/SPEED + arvo)
+## 4.2 Ajonäytön widgetit
 
-## Freeze JAT/M jälkeen
+| Widget | Kooditunniste | Formaatti | Tasaus |
+|---|---|---|---|
+| Trip | `TRIP` | `1.234`, `1.230` tai `12.34` | kiinteät merkkipaikat |
+| Aikaero | `TIME_DELTA` | `0`, `+7`, `−42`, `+1234`, `−1234` tai `+1:15` | oikealle |
+| Kello | `CLOCK` | `HH:MM:SS` | profiilin mukaan |
+| Pistevälit | `SEGMENTS` | nykyinen `5-6 42`, seuraava `6-7 3:40` | sisäisesti kiinteä |
 
-Kun JAT tai M painetaan:
+### Aikaero
 
-- laskenta pysähtyy jakson osalta (JAT/M-merkitys)
-- näytettävä kellonaika / pääruutu **jäädytetään** `freezeSeconds` ajaksi (oletus 20 s, parametroitavissa)
+- Sekuntimuodossa ei käytetä etunollia.
+- Kenttään MUST mahtua etumerkki ja neljä numeroa.
+- Kenttä tasataan oikealle; oikea reuna ei liiku arvon pituuden muuttuessa.
+- Nolla näytetään `0`.
+- Asetus `timeDeltaFormat` valitsee `SECONDS` tai `MINUTES_SECONDS`.
+- Minuutti–sekuntimuodossa minuutin etunollaa ei näytetä: `+1:15`, ei `+01:15`. Minuutit saavat ylittää 60.
 
-M-pisteessä pistenäyttöön näytetään `TotalPoints` (kokonaispisteet).
+### Pistevälit
+
+Nykyinen ja seuraava pisteväli näytetään allekkain saman widgetin sisällä.
+
+```text
+5-6  42
+6-7  3:40
+```
+
+- Nykyinen on ylempänä ja suuremmalla fontilla.
+- Seuraava on alempana ja pienemmällä fontilla.
+- Nykyinen käyttää noin 62–67 % widgetin korkeudesta.
+- Näytetään vain pistevälille asetettu suure: `SPEED` ilman desimaaleja tai `TIME` muodossa `M:SS`.
+- Tyyppiä, yksikköä tai selitettä ei näytetä. Kaksoispiste erottaa ajan nopeudesta.
+- Nykyinen rivi MAY saada sijaintiin tai muotoon perustuvan korostuksen, esimerkiksi vasemman reunaviivan.
+
+## 4.3 Tripin näyttötarkkuus
+
+Valikossa on kolme vaihtoehtoa:
+
+| Asetus | Koodiarvo | Käyttäytyminen |
+|---|---|---|
+| 1 m | `METER` | `1.234` |
+| 10 m | `TEN_METER` | `1.230`; viimeinen numero on kiinteä nolla |
+| Automaatti | `AUTO` | tarkkuus valitaan suodatetun nopeuden perusteella |
+
+Automaattitilan oletus:
+
+- nopeus yli `31 km/h` vähintään `tripAutoDwellMs` ajan → `TEN_METER`
+- nopeus alle `29 km/h` vähintään `tripAutoDwellMs` ajan → `METER`
+- välillä 29–31 km/h säilytetään nykyinen tila
+- `tripAutoDwellMs` oletus on `1500 ms`.
+
+Sisäinen trip säilyy aina täydellä tarkkuudella. Kymmenen metrin näyttö katkaisee arvon alaspäin; se ei pyöristä. Esimerkiksi sisäinen `1.238 km` näytetään `1.230`.
+
+Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on vähintään 10 km, näyttö käyttää vähintään 10 metrin muotoa, esimerkiksi `12.34`, nopeudesta riippumatta.
+
+## 4.4 Layout-profiilit
+
+Jokaisella widgetillä on porttikohtaiset prosenttiarvot `(x, y, w, h)` sekä `fontScale`. Profiilit ovat nimettyjä ja validoituja; käyttäjä ei rakenna vapaasti päällekkäisiä alueita.
+
+Ensimmäiset profiilit:
+
+1. `INTERNAL_TRIP`: trip ja aikaero ovat tärkeimmät arvot; kello ja pistevälit käyttävät kaksi muuta aluetta.
+2. `EXTERNAL_TRIP`: sisäinen trip-widget piilotetaan, aikaeroa tai kelloa voidaan kasvattaa ja pistevälit pysyvät omassa alueessaan.
+3. `TIME_DELTA_FOCUS` MAY lisätä aikaeron fonttiskaalaa muun geometrian pysyessä vakaana.
+
+Ensimmäisessä toteutuksessa MUST olla `INTERNAL_TRIP`. `EXTERNAL_TRIP` toteutetaan ulkoisen näytön yhteydessä.
+
+## 4.5 JAT-tulos
+
+JAT-vaihtopisteen painallushetkellä:
+
+1. käynnissä oleva aikaero jäädytetään näkyvään arvoonsa
+2. kellonaika jäädytetään täsmälleen vaihtopistepainalluksen tuloajaksi
+3. pysäytetty kellonaika näytetään normaalikelloa vahvemmalla leikkauksella
+4. tuloaika ja lopullinen aikaero tallennetaan JAT-tapahtumaan
+5. ihanneaikaa ei näytetä erillisenä arvona.
+
+JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä välillä 0–20 s. Oikea ohittaa tulosvaiheen. JAT-tulos on tilanäkymä ja saa ohittaa käyttäjän normaalin profiilin, jotta tuloaika näkyy aina.
+
+## 4.6 AT ja maali
+
+- AT näyttää painallushetken `HH:MM:SS` aikaeron paikalla. AT ei jäädytä muuta ajonäyttöä tai laskentaa.
+- AT-näyttö päättyy sivun [Tilat ja jakson kulku](5_Tilat_ja_jakson_kulku) mukaisella näyttömatkalla.
+- Maalissa aikaero ja kellonaika jäädytetään kuten JAT:ssa, minkä jälkeen näytetään maalitulos. Maalituloksen tarkka sisältö on backlogissa.
+
+## 4.7 Valikko- ja muokkausnäkymät
+
+- Erillistä Menu-, OK- tai Takaisin-painiketta ei ole.
+- Ylös/alas avaavat valikon ajonäytöstä, oikea avaa tai hyväksyy ja vasen palaa tai hylkää.
+- Muokkausnäkymä saa käyttää koko näyttöä.
+- Kontekstiohjeita, kuten `← hylkää` ja `→ hyväksy`, MAY näyttää muokkausnäkymän alareunassa.
+
+## 4.8 Parametrit
+
+| Parametri | Oletus | Sallitut arvot |
+|---|---:|---|
+| `displayProfile` | `INTERNAL_TRIP` | portin tukemat profiilit |
+| `showWidgetLabels` | `false` | `false`, `true` |
+| `timeDeltaFormat` | `SECONDS` | `SECONDS`, `MINUTES_SECONDS` |
+| `tripDisplayMode` | `METER` | `METER`, `TEN_METER`, `AUTO` |
+| `tripAutoHighKmh` | 31 | kokonaisluku km/h |
+| `tripAutoLowKmh` | 29 | kokonaisluku km/h; pienempi kuin yläraja |
+| `tripAutoDwellMs` | 1500 | portin validoima alue |
+| `jatResultSeconds` | 5 | 0–20 s |
+| `atDisplayDistanceM` | 10 | 1–20 m |

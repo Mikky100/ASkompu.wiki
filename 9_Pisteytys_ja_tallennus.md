@@ -1,33 +1,66 @@
-# 9. Pisteytys ja tallennus
+# 9. Pisteytys ja tapahtumaloki
 
-Pisteet lasketaan JAT- ja M-pisteillä.
+## 9.1 Pisteytys
 
-## Pisteytyssäännöt
+Pisteet lasketaan JAT:ssa ja maalissa pysäytetystä aikaerosta.
 
-Muunna delta sekunneiksi:
+```text
+deltaSeconds = trunc(delta_ms / 1000)
+lateSeconds  = max(0, −deltaSeconds)
+earlySeconds = max(0,  deltaSeconds)
+points       = lateSeconds × lateFactor + earlySeconds × earlyFactor
+```
 
-- `deltaSeconds = trunc(delta_ms / 1000)` kohti nollaa
+Oletukset:
 
-Erottele:
+- `lateFactor = 1`
+- `earlyFactor = 3`.
 
-- `lateSeconds = max(0, -deltaSeconds)`
-- `earlySeconds = max(0,  deltaSeconds)`
+Jokaisesta päättyneestä jaksosta tallennetaan `StageResult`. Kokonaispisteet ovat tallennettujen jaksojen pisteiden summa. AT-tapahtuma ei nykyisessä määrittelyssä muodosta virhepisteitä eikä päätä jaksoa.
 
-Pisteet:
+## 9.2 Tapahtumatyypit
 
-- `points = lateSeconds * lateFactor + earlySeconds * earlyFactor`
+Lokiin tallennetaan vähintään:
 
-Oletus:
+- normaali vaihtopiste ja sen mahdollinen peruminen
+- AT
+- JAT
+- maali
+- lähtöajan ehdotus, hyväksyntä ja korjaus
+- lisämääräys
+- tiekatko
+- peruutussignaalin muutos
+- trip-nollaus SHOULD tallentaa ainakin ajan ja matkan.
 
-- `lateFactor = 1` (myöhä: 1 s = 1 p)
-- `earlyFactor = 3` (ennakko: 1 s = 3 p)
+## 9.3 Yhteinen tapahtumatietue
 
-Kertoimet ovat valikosta parametroitavia myöhemmin.
+Kenttä tallennetaan, kun se soveltuu tapahtumaan:
 
-## Tallennus
+| Kenttä | Kuvaus |
+|---|---|
+| `eventId` | monotonisesti kasvava tunniste |
+| `eventType` | tapahtuman enum |
+| `clockTime` | kellonaika sekunnin tarkkuudella |
+| `competitionTimeMs` | kilpailuaika |
+| `stageIndex` | jakson numero |
+| `segmentIndex` | pistevälin numero |
+| `segmentDefinitionBefore/After` | vanha ja uusi määräys |
+| `physicalDistance` | fyysinen kokonaismatka |
+| `stageDistance` | jakson matka |
+| `segmentDistance` | pistevälimatka |
+| `tripDistance` | käyttäjän trip |
+| `speedKmh` | tapahtumahetken nopeus |
+| `tIdealMs` | kumulatiivinen ihanneaika |
+| `deltaMs` | tapahtumahetken aikaero |
+| `reverseActive` | peruutussignaalin tila |
+| `proposal/originalValue/newValue` | muokkausten arvot |
+| `cancelled` | peruttiinko tapahtuma |
 
-- Jokaisen jakson pisteet tallennetaan (jaksohistoria).
-- Kilpailun aikana jaksojen pisteitä ei käytetä laskentaan enää jälkikäteen, vain katseluun.
-- M:ssä näytetään kokonaispisteet.
+JAT-tapahtumassa `clockTime` on tuloaika ja `deltaMs` lopullinen pysäytetty aikaero. Ihanneaikaa ei tarvitse näyttää käyttöliittymässä, vaikka se tallennetaan laskennan jäljitettävyyttä varten.
 
-Backlog: AT-pisteet (pisteiden tallennus ilman jakson pysäytystä).
+## 9.4 Tallennusperiaate
+
+- Tapahtumat säilytetään järjestyksessä eikä hyväksyttyä historiaa kirjoiteta hiljaisesti uudelleen.
+- Peruttu tapahtuma merkitään perutuksi; se voidaan säilyttää auditointia varten.
+- Pisteytyksen pitää olla uudelleen laskettavissa tallennetusta `StageResult`- ja tapahtumadatasta.
+- Pysyvyyden tarkka sähkökatkosuojaus on rajattu myöhempään vaiheeseen.

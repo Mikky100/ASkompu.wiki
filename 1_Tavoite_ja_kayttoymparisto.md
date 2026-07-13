@@ -1,16 +1,34 @@
 # 1. Tavoite ja käyttöympäristö
 
-AS-kompu on open source -autosuunnistuksen “komppu”, jonka tehtävä on auttaa kilpailijaa ajamaan jaksoja ihanneajassa tai ihannekeskinopeudessa.
+## Tuotteen tavoite
 
-Tavoitteet:
+AS-kompu auttaa autosuunnistuskilpailijaa ajamaan jokaisen jakson ihanneajassa. Se:
 
-- Näyttää reaaliaikainen poikkeama ihanteeseen **sekunteina** (+ ennakko / − myöhä).
-- Tukea pistevälejä, joilla annetaan joko:
-  - ajoaika (mm:ss), tai
-  - keskinopeus (km/h).
-- Tukea jaksoja, jotka päättyvät JAT-asemalle sekä kilpailun päätös maaliin (M).
-- Laskea virhepisteet **JAT- ja M-pisteillä** (myöhemmin myös AT:lla).
-- Tukea sekä **EMIT**-kilpailuja että **ei-EMIT**-kilpailuja.
-- Tukea tiekatko (TK) sääntöjen mukaisella tavalla (kilpailijan käynnistämä korvaava ajoaika 11/21/31 min).
+- näyttää reaaliaikaisen kumulatiivisen **aikaeron** ihanteeseen
+- tukee pistevälejä, joille annetaan joko ajoaika (`TIME`) tai tasalukuinen keskinopeus (`SPEED`)
+- tukee vaihtopisteitä, AT-pisteitä, JAT-asemia ja maalia
+- tukee sekä EMIT- että ei-EMIT-kilpailuja
+- laskee ja tallentaa jaksojen virhepisteet
+- tukee lisämääräystä ja tiekatkoa
+- pitää kilpailijan tripin erillään laskennassa käytettävistä matkoista.
 
-Projektin tavoitteena on mahdollisimman laaja hyödyntäminen. Kaupallinen käyttö on sallittua ja jopa toivottavaa (MIT-lisenssi).
+AS-kompu on MIT-lisensoitu. Kaupallinen käyttö ja vaihtoehtoiset laitetoteutukset ovat sallittuja ja toivottavia.
+
+## Käyttöympäristö
+
+Laitetta käytetään liikkuvassa autossa vaikeassa maastossa. Auto heiluu ja tärisee, valaistus vaihtelee ja käyttäjän huomio kuuluu ensisijaisesti reittiin ja liikenteeseen.
+
+Näistä seuraavat pakolliset suunnitteluperiaatteet:
+
+- Käyttö perustuu fyysisiin, sormessa tuntuvasti napsahtaviin painikkeisiin. Kosketusnäyttö ei ole ensisijainen syöttötapa.
+- Ajon aikana tarvittavat arvot ovat suuria, korkeakontrastisia ja paikoiltaan vakaita.
+- Näyttö ei käytä yksiköitä tai selitteitä normaalissa kilpailukäytössä, kun esitysmuoto tekee sisällön yksiselitteiseksi.
+- Valinnainen selitetila saa lisätä himmeät otsikot, mutta se ei saa siirtää tai pienentää numeroita.
+- Käyttäjän ei pidä joutua selaamaan valikkoa normaalin pistevälin ajon aikana.
+- Värillä ei saa olla yksinään merkitystä; sijainti, muoto ja typografia välittävät saman tiedon.
+
+## Arkkitehtuuritavoite
+
+Kilpailulogiikka on rautariippumaton. Sama core MUST toimia useilla ESP32-varianteilla, näytöillä ja painikeporteilla. Rautakohtainen portti vastaa GPIO:sta, näytöstä, kellosta ja pysyvästä tallennuksesta.
+
+Katso myös [arkkitehtuurimalli](Codex_01_Arkkitehtuuri).

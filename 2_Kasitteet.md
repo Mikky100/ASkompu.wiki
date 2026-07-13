@@ -1,46 +1,57 @@
 # 2. Käsitteet
 
-## Vaihtopiste
-Piste, jossa kilpailija painaa **vaihtopistenappia**.
+Tällä sivulla määritellyt termit ja kooditunnisteet ovat voimassa koko wikissä.
 
-- Vaihtopisteet on numeroitu juoksevasti koko kilpailun läpi: 1,2,3…  
-- Myös JAT-pisteet ovat vaihtopisteitä samalla numeroinnilla.
-- Maali **M** on viimeinen vaihtopiste, jossa kilpailija painaa vaihtopistenappia, jotta viimeisen pistevälin virhepisteet saadaan talteen.
+## Kilpailun rakenne
 
-**Lähtö (L)** on erityistapaus: L:ssä **ei paineta** vaihtopistenappia.
+| Termi | Kooditunniste | Määritelmä |
+|---|---|---|
+| Lähtö | `START_L` | Kilpailun tai jakson lähtö. Lähdössä ei paineta vaihtopistenappia. |
+| Vaihtopiste | `NORMAL` | Piste, jossa vaihtopistenapin lyhyt vapautus päättää nykyisen pistevälin ja aktivoi seuraavan. |
+| Pisteväli | `SegmentDefinition` | Kahden peräkkäisen pisteen välinen ajo-osuus. |
+| Jakso | `Stage` | Lähdöstä tai JAT-alueen jälkeisestä lähtöpisteestä seuraavaan JAT:iin tai maaliin ulottuva kokonaisuus. |
+| AT | `AT` | Aikatarkastus, joka tallentaa tapahtuman mutta ei katkaise pisteväliä tai jaksoa. |
+| JAT | `JAT` | Jakso-aikatarkastus, joka päättää jakson ja käynnistää seuraavan jakson lähtölogiikan. |
+| Maali | `FINISH_M` | Viimeinen vaihtopiste, joka päättää kilpailun. |
 
-## Pisteväli
-Kahden peräkkäisen vaihtopisteen välinen osuus.
+Vaihtopisteet numeroidaan juoksevasti koko kilpailun läpi. Myös JAT ja maali kuuluvat samaan pistejärjestykseen.
 
-Pistevälille annetaan joko:
-- **TIME**: ajoaika minuutteina ja sekunteina (mm:ss)
-- **SPEED**: keskinopeus tasalukuna km/h
-- **MITTIS**: mittarintarkastusmatka metreinä, jolla päivitetään kalibrointi (vaikuttaa vain tulevaan)
+## Pistevälin määräys
 
-## Jakso
-Kilpailu koostuu jaksoista (1~20 kpl).
+| Tyyppi | Kooditunniste | Arvo | Ajonäytön esimerkki |
+|---|---|---:|---|
+| Ajoaika | `TIME` | 1–3599 s | `5-6 3:40` |
+| Keskinopeus | `SPEED` | tasaluku km/h | `5-6 42` |
+| Mittarintarkastusmatka | `MITTIS` | metrejä | vain syöttö- ja tulosnäkymissä |
 
-- Jakso alkaa lähdöstä tai JAT:n jälkeen.
-- Jakso päättyy JAT-vaihtopisteeseen (jakso-aikatarkastus) tai kilpailun lopussa M:ään.
-- Jakson sisällä poikkeama ihanteeseen on **kumulatiivinen** (ei nollaudu pisteväleittäin).
+Pistevälin ajonäytössä kaksoispiste erottaa ajan nopeudesta. Yksikköä tai tyyppiselitettä ei normaalisti näytetä.
 
-## Delta (pistenäyttö)
-Pistenäyttö näyttää aina erotuksen sekunteina:
+## Aikaero
 
-- `delta > 0` = ennakkoa / “varaa” (näytetään +sek)
-- `delta < 0` = myöhää (näytetään −sek)
+**Aikaero** on jakson kumulatiivinen erotus:
 
-Delta on aina jakson kumulatiivinen erotus.
+```text
+aikaero = ihanneaika − toteutunut aika
+```
 
-## ULA, ULA+2min, AUTO+2min
-JAT:n jälkeen seuraava jakso alkaa yhdellä seuraavista:
+- `aikaero > 0`: ennakossa, näytetään plusmerkkisenä
+- `aikaero < 0`: myöhässä, näytetään miinusmerkkisenä
+- `aikaero = 0`: ihanneajassa
 
-- **ULA**: käyttäjä syöttää seuraavan jakson lähtöajan.
-- **ULA+2min**: käyttäjä syöttää lähtöajan, ja ihanne sisältää +2 min hyvityksen.
-- **AUTO+2min**: (EMIT-tyypillinen) +2 min hyvitys ilman erillistä lähtöajan syöttöä.
+Koodissa käytetään nimiä `delta_ms` ja `deltaSeconds`. Käyttöliittymän nimi on `AIKAERO`; termiä *pistenäyttö* ei käytetä uutena tunnisteena, koska se sekoittuu virhepisteisiin.
 
-## Tiekatko (TK)
-Kuljettajan käynnistettävä tila, joka korvaa yhden tai useamman pistevälin yhdellä korvaavalla ajoajalla:
+## JAT-alueen lähtötyypit
 
-- TK-tavoite eskaloituu tarvittaessa: 11 → 21 → 31 min.
-- TK:n aikana vaihto­piste­painallukset “ohitetaan” (ne vain kuluttavat välejä, eivät muuta laskentaa).
+| Tyyppi | Kooditunniste | Periaate |
+|---|---|---|
+| Miehitetty JAT | `MANNED_JAT` | Käyttäjä muokkaa asemalta saatua lähtöaikaa. |
+| EMIT-JAT + lisäaika | `EMIT_JAT_OFFSET` | Ehdotus on JAT-tuloaika plus ajomääräyksen lisäaika. |
+| EMIT-JAT + EMIT-MLA | `EMIT_MLA` | Aika hyväksytään erillisellä MLA-pisteellä. |
+| EMIT-JAT + EMIT-ULA | `EMIT_ULA` | Aika hyväksytään erillisellä ULA-pisteellä. |
+
+## Lisämääräys ja tiekatko
+
+- **Lisämääräys** korvaa valitun pistevälin tai pistevälialueen annetulla ajoajalla.
+- **Tiekatko** (`TK`) korvaa aktiivisen pistevälin alusta valittuun loppupisteeseen ulottuvan alueen 11, 21 tai 31 minuutin ajoajalla.
+
+Tarkka kulku on sivulla [Lisämääräys ja tiekatko](12_Tiekatko_TK).

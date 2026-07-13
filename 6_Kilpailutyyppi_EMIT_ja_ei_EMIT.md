@@ -1,34 +1,49 @@
 # 6. Kilpailutyyppi: EMIT ja ei-EMIT
 
-Kilpailun alussa valitaan kilpailutyyppi, joka vaikuttaa JAT:n jälkeisiin vaihtoehtoihin ja mittauksen aloituskohtaan.
+Kilpailutyyppi valitaan ennen kilpailua. Se määrää JAT-alueen lähtötavan sekä ajan ja matkan fyysisen nollapisteen.
 
-## Ei-EMIT
+## 6.1 Ei-EMIT
 
-JAT:n jälkeen tarjotaan:
+Ei-EMIT-kilpailussa käytetään tavallisesti miehitettyä JAT:ia:
 
-- ULA (kysy lähtöaika)
-- ULA+2min (kysy lähtöaika, ihanne sisältää +2 min hyvityksen)
+- kompu ehdottaa 20 sekunnin säännön täyttävää tasaminuuttia
+- käyttäjä muokkaa asemalta saatua lähtöaikaa
+- oikea hyväksyy ajan
+- kilpailija saa olla liikkeellä ennen lähtöaikaa; tämä näkyy aikaerossa ennakkona ja matka huomioidaan laskennassa.
 
-Ei-EMIT:ssä kilpailija voi olla liikkeellä ennen “oikeaa” aikaa. Tämä näkyy vain ennakkona.
+Ajomääräys MAY sisältää lähtöaikaan lisättävän hyvitysajan. Hyvitys tallennetaan JAT-määrityksen parametrina, ei erillisenä käyttöliittymätilana.
 
-## EMIT
+## 6.2 EMIT-JAT ja lisäaika
 
-EMIT-mallissa voidaan käyttää:
+- Ajomääräys määrittelee lisäajan, esimerkiksi kaksi minuuttia.
+- Ehdotus on JAT-tuloaika plus lisäaika.
+- Käyttäjä saa muuttaa ehdotusta alueella −2…+2 minuuttia alkuperäisestä ehdotuksesta.
+- Aika hyväksytään vaihtopistenapin uudella lyhyellä vapautuksella. Se ei muodosta vaihtopistettä.
+- Aika saa olla menneisyydessä virheen korjaamiseksi.
+- Jakson ja tripin fyysinen nollapiste on JAT.
 
-- AUTO+2min (ei kysytä lähtöaikaa; +2 min hyvitys)
-- ULA (jos käytössä erillinen lähtöaika)
+## 6.3 EMIT-JAT + EMIT-MLA
 
-Tärkeä EMIT-tarkennus:
+- Kompu ehdottaa tasaminuuttia.
+- JAT:n ja MLA:n välinen matka on jaksojen ulkopuolista JAT-aluetta.
+- MLA:lta saatu aika muokataan ja hyväksytään oikealla MLA-pisteessä.
+- Jakson ajan ja matkan fyysinen nollapiste on MLA-piste.
 
-- ULA voi olla fyysinen leimasin, joka sijaitsee esim. 200 m päässä JAT-leimasimesta.
-- JAT→ULA-siirtymän matkaa ei huomioida missään.
-- EMIT-kilpailussa **matka- ja aikalaskenta jaksolle alkaa vasta ULA-ajasta**.
+## 6.4 EMIT-JAT + EMIT-ULA
 
-## Tasaminuuttiehdotus ULA-ajalle
+- Kompu ehdottaa tasaminuuttia, jonka pitää olla vähintään 20 sekuntia JAT-painalluksesta.
+- Minuutteja voi siirtää eteenpäin esimerkiksi jonotilanteessa.
+- Aika hyväksytään oikealla ULA-pisteessä.
+- JAT:n ja ULA:n välinen matka on jaksojen ulkopuolista JAT-aluetta.
+- Jakson ajan ja matkan fyysinen nollapiste on ULA-piste.
 
-Kun käyttäjä syöttää lähtöajan, laite ehdottaa tasaminuuttia:
+## 6.5 Yhteenveto
 
-- jos seuraava tasaminuutti on < 20 s päässä → ehdota sitä seuraavaa tasaminuuttia
-- muuten ehdota seuraavaa tasaminuuttia
+| JAT-tyyppi | Ehdotuksen perusta | Hyväksyntä | Jakson fyysinen nollapiste |
+|---|---|---|---|
+| `MANNED_JAT` | 20 s -säännön tasaminuutti | oikea | JAT |
+| `EMIT_JAT_OFFSET` | tuloaika + lisäaika | vaihtopiste | JAT |
+| `EMIT_MLA` | tasaminuutti | oikea MLA:ssa | MLA |
+| `EMIT_ULA` | vähintään 20 s JAT:sta | oikea ULA:ssa | ULA |
 
-Minuuttia voi muuttaa ylös/alas.
+Takautuva lähtöajan korjaus ei siirrä fyysistä nollapistettä eikä nollaa tripiä uudelleen. Core laskee aikaeron uudelleen tallennetusta tapahtuma- ja matkahistoriasta.

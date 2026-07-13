@@ -1,13 +1,48 @@
 # Codex Developer Spec – 07 Pisteytys
 
-JAT/M hetkellä:
+Pisteytys ajetaan JAT- ja maalioperaation sisällä pysäytetystä `finalDeltaMs`-arvosta.
 
-- `lateSeconds = max(0, -deltaSeconds)`
-- `earlySeconds = max(0,  deltaSeconds)`
-- `points = lateSeconds*lateFactor + earlySeconds*earlyFactor`
+```text
+finalDeltaSeconds = truncateTowardZero(finalDeltaMs / 1000)
+lateSeconds  = max(0, −finalDeltaSeconds)
+earlySeconds = max(0,  finalDeltaSeconds)
+points = lateSeconds × lateFactor + earlySeconds × earlyFactor
+```
 
-Tallennus:
-- `StageResult(stageIndex, points, lateSeconds, earlySeconds, endTimestamp)`
-- `TotalPoints = sum(StageResult.points)`
+Oletukset:
 
-M:ssä näytä TotalPoints.
+```text
+lateFactor = 1
+earlyFactor = 3
+```
+
+Tulos:
+
+```text
+StageResult {
+  stageIndex
+  endPointType
+  endClockTime
+  finalDeltaSeconds
+  lateSeconds
+  earlySeconds
+  points
+}
+```
+
+```text
+totalPoints = sum(stageResults.points)
+```
+
+AT ei nykyisessä määrittelyssä muodosta `StageResult`-arvoa. Kertoimien muuttaminen ei muuta jo tallennettuja jakson pisteitä automaattisesti; mahdollinen uudelleenpisteytys on erillinen tuleva toiminto.
+
+## Testit
+
+Vähimmäistapaukset:
+
+- `deltaMs = 0`
+- positiivinen ja negatiivinen alle sekunnin arvo
+- tarkka ±1 s
+- katkaisu kohti nollaa, esimerkiksi ±1999 ms
+- suuret nelinumeroiset sekuntiarvot
+- kokonaispisteiden summa useasta jaksosta.

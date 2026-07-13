@@ -1,49 +1,97 @@
 # 5. Tilat ja jakson kulku
 
-Toteutus voi käyttää eksplisiittistä tilakonetta, mutta tässä määritellään käyttäytyminen.
+## 5.1 Laitteen käyttötilat
 
-## Lähtö (L)
+1. `POWER_OFF`: laitteessa ei ole sähköä.
+2. `DISPLAY_OFF`: laite käy ja kaikki laskenta, kello, matka ja tapahtumat jatkuvat, mutta näyttö on pois.
+3. `DISPLAY_ON`: laite käy ja näyttö on päällä.
 
-- L:ssä ei paineta vaihtopistenappia.
-- Ennen lähtöaikaa pistenäyttö voi näyttää `+sek` lähtöaikaan.
-- Lähtöhetkellä (kello == lähtöaika) jakso käynnistyy.
+Ensimmäisellä käyttökerralla asetetaan kellonaika. Sen jälkeen laite avautuu ajonäyttöön. Näytön sammuttaminen ei pysäytä kilpailua.
 
-## Jakson aikapoikkeama (kumulatiivinen)
+## 5.2 Kilpailun päätilat
 
-Jakson sisällä myöhä/ennakko on kumulatiivinen koko jakson ajalta. Se ei nollaudu pisteväleittäin.
+| Tila | Kooditunniste | Kuvaus |
+|---|---|---|
+| Ei kilpailua | `IDLE` | Perusnäyttö ja valikko ovat käytettävissä. |
+| Lähtöä odotetaan | `WAIT_START` | Lähtöaika on tiedossa; aikaero muodostuu suhteessa siihen. |
+| Jakso käynnissä | `RUNNING` | TIME/SPEED-laskenta ja pistevälin vaihto toimivat. |
+| JAT-tulos | `JAT_RESULT` | Tuloaika ja lopullinen aikaero on jäädytetty. |
+| Lähtöaikaa muokataan | `EDIT_START_TIME` | Seuraavan jakson aikaa ehdotetaan tai korjataan. |
+| Kilpailu päättynyt | `FINISHED` | Maali on hyväksytty ja laskenta päättynyt. |
 
-## Vaihtopistepainallus (normaali vaihtopiste)
+Valikko- ja ilmoitusnäkymät ovat päätilan päälle tulevia UI-tiloja. AT ei vaihda kilpailun päätilaa.
 
-- Painallus vaihtaa pistevälin seuraavaan ja samalla “lukitsee” edellisen vaihtopisteen tapahtumahistoriaan.
-- Pistenäyttö jatkaa jakson kumulatiivisena.
+## 5.3 Lähtö
 
-## JAT (jakso-aikatarkastus)
+- Lähdössä ei paineta vaihtopistenappia.
+- Kun lähtöaika on asetettu, aikaero voidaan näyttää jo ennen lähtöä ennakkona.
+- Lähtöhetkellä jakso jatkuu saumattomasti `RUNNING`-tilaan.
+- Jos hyväksytty lähtöaika on menneisyydessä, laskenta tehdään takautuvasti tallennetusta historiasta eikä myöhästymistä hyvitetä.
+- Ennen lähtöaikaa ajettu kilpailumatka huomioidaan sivun [Kilpailutyyppi](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) määrittelemästä fyysisestä nollapisteestä alkaen.
 
-JAT:ssa vaihtopistenappi:
+## 5.4 Normaali vaihtopiste
 
-1) päättää viimeisen pistevälin  
-2) laskee ja tallentaa jakson pisteet  
-3) pysäyttää jakson laskennan  
-4) siirtyy seuraavan jakson lähtölogiikkaan (ULA / ULA+2min / AUTO+2min)
+Vaihtopistenapin lyhyt vapautus:
 
-## M (maali)
+1. tallentaa tapahtuman kellonajan, matkat ja laskentatilan
+2. päättää nykyisen pistevälin
+3. aktivoi seuraavan pistevälin
+4. nollaa vain sisäisen `segmentDistance`, ei jakson kumulatiivista aikaeroa eikä käyttäjän tripiä.
 
-M toimii kuten JAT, mutta:
-- kilpailu päättyy
-- uutta jaksoa ei aloiteta
-- näytetään kokonaispisteet
+Aikaero pysyy kumulatiivisena koko jakson ajan.
 
-## Lähtöajan syöttö JAT:lla: “odotus kuuluu jaksoon”
+### Välitön peruminen
 
-Kun JAT:lla syötetään seuraavan jakson lähtöaika ja se hyväksytään:
+Normaali vaihtopiste voidaan perua noin kolmen sekunnin ajan. Näytetään `← = PERU`; vasen palauttaa vaihtopistettä edeltäneen laskentatilan ja merkitsee tapahtuman perutuksi. JAT-painallusta ei voi perua.
 
-- laite alkaa heti muodostaa seuraavan jakson deltaa jo ennen lähtöhetkeä (“ennakko vähenee odottaessa”)
-- kun lähtöaika saavutetaan/ylitetään, laskenta jatkuu saumattomasti
+## 5.5 AT
 
-### Lähtöaika jo mennyt ohi syöttöhetkellä
+- AT-painikkeen vapautus tallentaa AT-tapahtuman sekunnin tarkkuudella.
+- AT ei katkaise pisteväliä, jaksoa, aikaa tai matkaa.
+- Painallushetken `HH:MM:SS` näytetään aikaeron paikalla.
+- Uusi AT-painallus kolmen sekunnin kuluessa peruu edellisen eikä muodosta uutta AT:ta.
+- AT-näyttömatkan laskenta alkaa, kun nopeus on enintään 3,6 km/h yhtäjaksoisesti yhden sekunnin ajan.
+- Näyttö poistuu, kun eteen- ja taaksepäin ajetun matkan itseisarvoinen kertymä saavuttaa `atDisplayDistanceM`-arvon.
+- `atDisplayDistanceM` on 1–20 m, oletus 10 m.
 
-Jos käyttäjä syöttää lähtöajan liian myöhään (lähtöaika < nykyhetki):
+## 5.6 JAT
 
-- jakso katsotaan alkaneeksi annetulla lähtöajalla
-- pistenäyttö hyppää välittömästi myöhälle
-- mitään armahdusta ei tehdä
+JAT saavutetaan vaihtopistenapin lyhyellä vapautuksella:
+
+1. viimeinen pisteväli ja jakso päätetään
+2. painallushetken kellonaika tallennetaan `arrivalClockTime`-arvoksi
+3. näkyvä aikaero pysäytetään ja tallennetaan `finalDeltaSeconds`-arvoksi
+4. jakson pisteet lasketaan ja tallennetaan
+5. siirrytään `JAT_RESULT`-tilaan.
+
+JAT-tulos näyttää [näyttömäärittelyn](4_Naytto_kilpailutila) mukaisesti pysäytetyn tuloajan ja aikaeron. Ihanneaikaa ei näytetä. Tulos näkyy oletuksena viisi sekuntia; oikea ohittaa sen.
+
+Tuloksen jälkeen:
+
+1. muodostetaan kilpailutyypin ja JAT-tyypin mukainen lähtöaikaehdotus
+2. käyttäjä muokkaa tarvittaessa minuutteja
+3. aika hyväksytään JAT-tyypin mukaisella painikkeella
+4. JAT-tuloaikaa ei enää näytetä
+5. normaali aikaeronäyttö palaa ja seuraava jakso käynnistyy määritettynä lähtöaikana.
+
+Vaihtopistenappi ei tee normaalia vaihtopistettä hyväksymisen ja lähtöajan välillä. Hyväksyttyä aikaa voi korjata ennen lähtöä lyhyellä oikealla; vanha aika pysyy voimassa uuden hyväksymiseen asti.
+
+Jos lähtöaika täyttyy muokkausnäkymässä, ehdotettu aika vilkkuu 0,5 s näkyvissä ja 0,5 s piilossa, kunnes se hyväksytään tai muokkaus hylätään.
+
+## 5.7 Lähtöajan ehdotus
+
+- Jos seuraavaan tasaminuuttiin on vähintään 20 sekuntia, ehdotetaan sitä.
+- Jos aikaa on alle 20 sekuntia, ehdotetaan sitä seuraavaa tasaminuuttia.
+- Tasan 20 sekuntia hyväksyy seuraavan tasaminuutin.
+- Kursori on minuuteissa. Ylös lisää ja alas vähentää yhden minuutin; tunnit vaihtuvat ylivuodossa.
+- Oikea hyväksyy, paitsi jos JAT-tyyppi määrää vaihtopistenapin hyväksyntään.
+- Vasen hylkää muutoksen.
+
+## 5.8 Maali
+
+Maalin vaihtopistepainallus toimii jakson päättämisen osalta kuten JAT, mutta:
+
+- kilpailu siirtyy `FINISHED`-tilaan
+- uutta lähtöaikaa ei ehdoteta
+- kokonaispisteet lasketaan
+- maalitulos näytetään, kun sen sisältö on määritelty.

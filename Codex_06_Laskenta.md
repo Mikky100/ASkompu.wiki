@@ -1,32 +1,72 @@
-# Codex Developer Spec – 06 Laskenta (core)
+# Codex Developer Spec – 06 Laskenta
 
-## Delta ja sekunnit
+## Yksiköt ja katkaisu
 
-- `delta_ms = t_ideal_ms - t_real_ms`
-- näyttö/pisteytys: `deltaSeconds = trunc(delta_ms/1000)` kohti nollaa
+```text
+deltaMs = tIdealMs − tRealMs
+deltaSeconds = truncateTowardZero(deltaMs / 1000)
+```
+
+- Aika säilytetään vähintään millisekunteina.
+- Matka säilytetään dokumentoidussa fixed-point-yksikössä.
+- Näyttö- tai pisteytysarvoa ei pyöristetä.
+- Plus tarkoittaa ennakkoa ja miinus myöhää.
 
 ## TIME
 
-TIME-segmentti kasvattaa jakson tavoiteaikataulua.
+```text
+idealAtSegmentEndMs = idealBeforeSegmentMs
+                    + durationSeconds × 1000
+deltaMs = idealAtSegmentEndMs − tRealMs
+```
 
-Suositus:
-- pidä `idealTargetAtNextPoint_ms` ja päivitä se segmentin perusteella
-- delta = `idealTargetAtCurrentPointEnd - t_real_now`
+TIME-arvo validoidaan välille 1–3599 s.
 
 ## SPEED
 
-SPEED-segmentti käyttää sisäistä `segmentDistance_m`:
+Vältä liukulukukertymää. Yksi mahdollinen rationaalinen muoto:
 
-- `t_ideal_segment_s = segmentDistance_m * 3.6 / V`
-- `t_ideal = t_ideal_before_segment + t_ideal_segment`
+```text
+idealSegmentMs = segmentDistanceMm × 3600 / speedKmh
+tIdealMs = idealBeforeSegmentMs + idealSegmentMs
+deltaMs = tIdealMs − tRealMs
+```
 
-## WAIT_START (odotus kuuluu jaksoon)
+Jos matka tallennetaan muussa fixed-point-yksikössä, kaava sovitetaan yksikköön ja jaon katkaisusääntö testataan.
 
-Kun startTime hyväksytään:
-- jos now < startTime: delta on positiivinen ja vähenee ajan myötä
-- jos now > startTime: delta on negatiivinen heti
+## WAIT_START
 
-## EMIT-ULA start portti
+Hyväksytty `stageStartClockTime` määrittää toteutuneen ajan:
 
-EMIT:ssä stageStartClockTime = ULA-aika (tai leimasimen aika).  
-Ennen sitä tapahtuvat pulssit eivät kerrytä `segmentDistance_m`.
+```text
+tRealMs = nowClock − stageStartClockTime
+```
+
+Ennen lähtöä `tRealMs` saa olla negatiivinen, jolloin aikaero on positiivinen. Menneisyyteen hyväksytty aika tuottaa myöhästymisen välittömästi.
+
+## Takautuva uudelleenlaskenta
+
+Lähtöajan tai aktiivisen pistevälialueen hyväksytty muutos:
+
+1. valitsee muuttumattoman fyysisen nollapisteen
+2. lukee tapahtuma- ja matkahistorian nollapisteestä nykyhetkeen
+3. laskee `tRealMs`, `tIdealMs`, `segmentDistance` ja `deltaMs` uudelleen
+4. ei muuta fyysistä matkaa tai tripin nollaushetkeä.
+
+## EMIT-ULA/MLA
+
+JAT:n ja fyysisen ULA/MLA-lähtöpisteen väliset pulssit kirjataan fyysiseen historiaan mutta eivät uuden jakson `stageDistance`- tai `segmentDistance`-arvoon. Nollapiste asetetaan ajan hyväksymispisteessä.
+
+## Tripin automaattitarkkuus
+
+Tarkkuus on vain UI-tila:
+
+```text
+if distanceKm >= 10:
+  effectiveMode = TEN_METER
+else if configuredMode == AUTO:
+  if filteredSpeedKmh > high for dwell: effectiveMode = TEN_METER
+  if filteredSpeedKmh < low  for dwell: effectiveMode = METER
+```
+
+Välillä `low..high` tila säilyy. Sisäistä trip-matkaa ei katkaista.

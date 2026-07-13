@@ -1,46 +1,56 @@
 # 8. Laskentamallit
 
-## Yleistä
+## 8.1 Yhteiset suureet
 
-Jakson aikana ylläpidetään:
+| Suure | Merkitys | Yksikkö |
+|---|---|---|
+| `t_real_ms` | jakson toteutunut aika | ms |
+| `t_ideal_ms` | jakson kumulatiivinen ihanneaika | ms |
+| `delta_ms` | ihanneaika − toteutunut aika | ms |
+| `deltaSeconds` | näytettävä ja pisteytettävä kokonaissekunti | s |
 
-- `t_real` = toteutunut aika (ms)
-- `t_ideal` = ihanneaika (ms)
+```text
+delta_ms = t_ideal_ms − t_real_ms
+deltaSeconds = trunc(delta_ms / 1000)
+```
 
-Pistenäytön erotus:
+Katkaisu tehdään kohti nollaa; arvoa ei pyöristetä.
 
-- `delta_ms = t_ideal_ms - t_real_ms`
+## 8.2 TIME-pisteväli
 
-Sekuntitarkkuus ilman pyöristystä:
+TIME-määräys antaa pistevälin keston `T_seconds`.
 
-- `deltaSeconds = trunc(delta_ms / 1000)` kohti nollaa  
-  (desimaalit pois, ei pyöristystä)
+```text
+t_ideal_at_segment_end = t_ideal_before_segment + T_seconds
+```
 
-## TIME-pisteväli
+Jakson aikaero pysyy kumulatiivisena. Pistevälin alussa TIME-osuus antaa jäljellä olevan ajan ennakkona ja ihanteellisessa vaihtopisteessä sen osuus on kulunut nollaan.
 
-TIME-pistevälillä ihanne muodostuu ajomääräyksen mukaisesta kestosta.
+Näytöllä pistevälin aika esitetään ilman minuutin etunollaa, esimerkiksi `3:40`. Syöttö ja sisäinen arvo validoidaan välillä 1–3599 sekuntia.
 
-- Ajomääräys antaa pistevälille keston `T` (sekunteina).
-- Jakson ihannepisteen tavoite kasvaa `+T`.
+## 8.3 SPEED-pisteväli
 
-Pistenäytön logiikka vastaa: “pistevälin alussa +T, lopussa 0” (jos ihanteessa), mutta kumulatiivisesti jakson alusta.
+SPEED-määräys antaa tasalukuisen keskinopeuden `V_kmh`.
 
-## SPEED-pisteväli
+```text
+t_ideal_segment_s = segmentDistance_m × 3.6 / V_kmh
+t_ideal_ms = t_ideal_before_segment_ms + t_ideal_segment_s × 1000
+delta_ms = t_ideal_ms − t_real_ms
+```
 
-SPEED-pistevälillä ajomääräys antaa keskinopeuden `V` km/h.
+`segmentDistance_m` on laskennan sisäinen matka eikä käyttäjän trip.
 
-- Sisäinen pistevälimatka: `s_segment` (metreinä)
-- Ihanneaika kyseiselle pistevälille:
-  - `t_ideal_segment_s = s_segment * 3.6 / V`
+## 8.4 Lähtöaika ja odotus
 
-Jakson ihanne:
+Kun lähtöaika hyväksytään, seuraavan jakson aikaero muodostetaan suhteessa hyväksyttyyn aikaan:
 
-- `t_ideal = t_ideal_before_segment + t_ideal_segment`
+- ennen lähtöaikaa aikaero on positiivinen ja vähenee ajan edetessä
+- menneisyyteen hyväksytty aika tuottaa välittömästi negatiivisen aikaeron
+- takautuva muutos laskee ajan ja keskinopeusvertailun uudelleen tallennetusta historiasta
+- matkan fyysinen nollapiste ei siirry takautuvan aikakorjauksen mukana.
 
-Pistenäyttö:
+EMIT-ULA/MLA-tapauksessa JAT-alueen pulssit eivät kerrytä uuden jakson `segmentDistance`-arvoa ennen fyysistä lähtöpistettä.
 
-- `delta = t_ideal - t_real`
+## 8.5 Lisämääräys ja tiekatko
 
-## JAT:n jälkeinen “odotus kuuluu jaksoon”
-
-Kun lähtöaika hyväksytään, deltaa aletaan laskea heti (ennakko vähenee odottaessa). Jos lähtöaika on mennyt ohi, myöhä näkyy heti.
+Lisämääräys tai TK korvaa valitun pistevälialueen alkuperäiset TIME/SPEED-määräykset yhdellä TIME-määräyksellä. Aktiivinen alue lasketaan uudelleen tallennetusta alkupisteen ajasta ja matkasta. Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
