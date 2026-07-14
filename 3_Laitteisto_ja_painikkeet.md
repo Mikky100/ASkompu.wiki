@@ -10,6 +10,25 @@
 
 Core-logiikka ei saa riippua näytön resoluutiosta tai ohjainpiiristä. Näyttöportti toteuttaa [DisplayModelin](Codex_04_ViewModel_ja_UI) valitulle laitteelle.
 
+## Vahvistettu LilyGO-testiprototyyppi
+
+Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3`, jonka näyttö on 320×170 pikseliä vaakasuunnassa. Seuraava johdotus on fyysisestä testilaudasta vahvistettu prototyyppikartta:
+
+| Toiminto | LilyGO GPIO | Johdon väri | Kytkentä |
+|---|---:|---|---|
+| Vasen | 1 | harmaa | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
+| Ylös | 2 | punainen | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
+| Alas | 3 | oranssi | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
+| Oikea | 10 | keltainen | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
+| Painikkeiden GND | GND | sininen | kaikkien neljän ulkoisen nuolipainikkeen yhteinen maa |
+| Trip 1 -nollaus | 14 | piirilevyn sisäinen | LilyGOn oma painike, aktiivinen LOW |
+| Nopeus- ja matkapulssi | 16 | musta | ESP32-C3:n GPIO2 |
+| Pulssigeneraattorin GND | GND | valkoinen | ESP32-C3:n GND |
+
+Ulkoiset nuolipainikkeet ja Trip 1 -nollaus luetaan aktiivisena LOW-tasona sisäisellä pull-up-vastuksella. ESP32-C3-pulssigeneraattorin lähtö on 3,3 V logiikkaa. LilyGOlla ja ESP32-C3:lla MUST olla yhteinen GND. Jos molemmat kortit saavat virran omista USB-liitännöistään, niiden 5 V -pinnejä MUST NOT yhdistää.
+
+Tämä kartta on ensimmäisen demon ja nykyisen testilaudan porttikohtainen totuus. Se ei muuta core-rajapintaa eikä lukitse lopullisen kilpailulaitteen GPIO-valintoja.
+
 ## Pakolliset fyysiset syötteet
 
 | Toiminto | Alustava GPIO | Käyttäytyminen |
