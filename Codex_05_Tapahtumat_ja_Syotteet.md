@@ -3,7 +3,7 @@
 ## ButtonId
 
 ```text
-UP | DOWN | LEFT | RIGHT | POINT | AT | TRIP_RESET | FOOT_RESET
+UP | DOWN | LEFT | RIGHT | POINT | AT | TRIP1_RESET | TRIP2_RESET | FOOT_RESET
 ```
 
 Erillistä `TK`-painiketta ei ole.
@@ -24,7 +24,9 @@ Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semantti
 - `POINT RELEASE` ennen pitkän painalluksen rajaa: normaali vaihtopistetapahtuma.
 - `POINT LONG_START`: avaa lisämääräys/TK-valinnan; seuraava release ei muodosta pistettä.
 - `AT RELEASE`: AT-tapahtuma.
-- `TRIP_RESET` ja `FOOT_RESET`: sama domain-toiminto; nollaus on voimassa painalluksen ajan ja kertymä alkaa vapautuksesta, jos portti toteuttaa painettuna pidettävän nollauksen.
+- `TRIP1_RESET` ja `FOOT_RESET`: nollaavat vain Trip 1:n; nollaus on voimassa painalluksen ajan ja kertymä alkaa vapautuksesta, jos portti toteuttaa painettuna pidettävän nollauksen.
+- `TRIP2_RESET`: nollaa vain Trip 2:n. Se on erillinen fyysinen painike eikä sen toiminta riipu näkyvästä näkymästä.
+- JAT-tapahtumat MUST NOT muodostaa Trip 2 -nollausta, jäädytystä tai muuta Trip 2 -muutosta.
 - `UP/DOWN LONG_REPEAT`: yksi vakio toistonopeus.
 - `LEFT LONG_START`: keskeytä nykyinen UI-toiminto sen vahvistussäännön mukaan.
 
@@ -60,3 +62,21 @@ Core saa monotonisen ja kellonajan jokaisessa stepissä. Tyhjä tick MAY ajaa ti
 ## Tapahtumajärjestys
 
 Saman stepin tapahtumat käsitellään `monotonicTime`-järjestyksessä. Jos aikaleimat ovat samat, portti säilyttää havaintojärjestyksen. JAT:n tuloaika tulee `POINT RELEASE` -tapahtumasta, ei sitä seuraavasta tickistä.
+
+
+## Ulkoisen tripnäytön tapahtumat
+
+```text
+ExternalTripResetRequest {
+  channel: TRIP_1 | TRIP_2
+  commandId: uint64
+  clockTime
+  monotonicTime
+}
+```
+
+- Portti validoi kehyksen ja tarkistussumman ennen tapahtuman muodostamista.
+- Sama `commandId` käsitellään enintään kerran.
+- Automaattista uudelleenlähetystä ei tehdä yhteyden palauduttua.
+- Hyväksytty komento kuitataan seuraavassa ulkoisen näytön tilapäivityksessä.
+- LilyGOn piirilevypainikkeet saavat muodostaa kilpailutapahtumia vain testiympäristössä; autotestissä syöte tulee erillisestä kotelopainikkeesta.
