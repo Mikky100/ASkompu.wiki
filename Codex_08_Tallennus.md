@@ -12,6 +12,8 @@ SettingsRepository.save(changedFields)
 - Virheellinen kenttä palautetaan oletukseen rikkomatta muita kelvollisia kenttiä.
 - Kirjoita vain muuttuneet arvot.
 - UI tekee yhden hallitun kirjoituksen hyväksynnässä tai valikosta poistuttaessa.
+- Pääkompu tallentaa `externalTripSource`-valinnan.
+- Ulkoinen näyttö tallentaa paikallisen `ExternalTripPrecision`-asetuksensa omaan asetusvarastoonsa; sitä ei tallenneta pääkompun asetuksiin.
 
 Pakolliset avaimet on lueteltu [datamallissa](Codex_02_Datamallit#persistentsettings).
 
@@ -35,5 +37,7 @@ Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Raj
 - kilpailuprofiili ja ajomääräys
 - tapahtumaloki
 - hetkellinen runtime-snapshot.
+
+Runtime-snapshotin rakenne varaa erilliset arvot `trip1DistanceFixed` ja `trip2DistanceFixed`. Trip 2:n palautuminen täydellisestä sähkökatkosta kuuluu samaan myöhempään crash-safe-päätökseen muun runtime-tilan kanssa.
 
 Näin crash-safe snapshot voidaan lisätä muuttamatta core-malleja.
