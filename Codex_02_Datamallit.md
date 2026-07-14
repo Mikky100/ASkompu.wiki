@@ -11,7 +11,9 @@ CompetitionType   = EMIT | NON_EMIT
 JatType           = MANNED_JAT | EMIT_JAT_OFFSET | EMIT_MLA | EMIT_ULA
 CompetitionState  = IDLE | WAIT_START | RUNNING | JAT_RESULT |
                     EDIT_START_TIME | FINISHED
+TripChannel       = TRIP_1 | TRIP_2
 TripDisplayMode   = METER | TEN_METER | AUTO
+ExternalTripPrecision = ONE_METER | TEN_METERS
 TimeDeltaFormat   = SECONDS | MINUTES_SECONDS
 DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
 ```
@@ -48,7 +50,8 @@ deltaMs: int64
 physicalDistanceFixed: int64
 stageDistanceFixed: int64
 segmentDistanceFixed: int64
-tripDistanceFixed: int64
+trip1DistanceFixed: int64
+trip2DistanceFixed: int64
 speedFilteredKmhFixed: int32
 reverseActive: bool
 
@@ -84,6 +87,7 @@ jatResultSeconds: uint8            # 0..20, default 5
 atDisplayDistanceM: uint8          # 1..20, default 10
 
 tripDisplayMode: TripDisplayMode
+externalTripSource: TripChannel       # default TRIP_1
 tripAutoLowKmh: uint8              # default 29
 tripAutoHighKmh: uint8             # default 31
 tripAutoDwellMs: uint16            # default 1500
@@ -119,7 +123,8 @@ deltaMs: int64
 physicalDistanceFixed: int64
 stageDistanceFixed: int64
 segmentDistanceFixed: int64
-tripDistanceFixed: int64
+trip1DistanceFixed: int64
+trip2DistanceFixed: int64
 speedKmhFixed: int32
 reverseActive: bool
 payload: typed event payload
@@ -139,3 +144,26 @@ lateSeconds: uint64
 earlySeconds: uint64
 points: uint64
 ```
+
+
+## ExternalTripState
+
+```text
+source: TripChannel
+distanceFixed: int64
+stateSequence: uint64
+acknowledgedCommandId: optional<uint64>
+linkHealthy: bool
+```
+
+Ulkoisen laitteen paikallinen `ExternalTripPrecision` ei kuulu pääkompun `PersistentSettings`-malliin. Ulkoinen laite tallentaa sen omaan asetusvarastoonsa.
+
+## TripResetRequest
+
+```text
+channel: TripChannel
+source: MAIN_TRIP1_BUTTON | MAIN_TRIP2_BUTTON | FOOT_RESET |
+        MAIN_MENU | EXTERNAL_TRIP_DISPLAY | TEST
+commandId: optional<uint64>
+```
+
