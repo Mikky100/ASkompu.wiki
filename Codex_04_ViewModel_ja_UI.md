@@ -19,9 +19,14 @@ timeDelta:
   frozen: bool
   align: RIGHT
 
-trip:
+trip1:
   distanceFixed: int64
   effectiveMode: METER | TEN_METER
+
+trip2:
+  distanceFixed: int64
+  effectiveMode: METER | TEN_METER
+  visible: bool
 
 segments:
   current: {startPoint, endPoint, type, value}
@@ -97,3 +102,21 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 - Päivitä vain muuttuneet glyphit/alueet, jos portti hyötyy siitä.
 - Täysi laskentatarkkuus säilyy corella; renderöinti ei saa muuttaa runtime-arvoa.
 - Kirkkaus- ja päivä/yöasetukset ovat porttikohtaisia, kunnes ne lisätään toiminnalliseen määrittelyyn.
+
+
+## ExternalTripDisplayModel
+
+```text
+source: TRIP_1 | TRIP_2
+distanceFixed: int64
+stateSequence: uint64
+acknowledgedCommandId: optional<uint64>
+linkHealthy: bool
+stale: bool
+```
+
+- Pääkompu tuottaa ulkoiselle näytölle täyden tarkkuuden matka-arvon.
+- Ulkoinen portti soveltaa paikallista `ONE_METER`- tai `TEN_METERS`-esitystarkkuutta.
+- Ulkoisen näytön tarkkuus ei saa muuttaa pääkompun `DisplayModel`-arvoja.
+- Ulkoinen näyttö ilmaisee lähteen, paikallisen tarkkuuden ja vanhentuneen yhteyden.
+- Nollaus näkyy vasta pääkompun vahvistamassa tilapäivityksessä.
