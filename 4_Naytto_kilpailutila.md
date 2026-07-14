@@ -66,7 +66,17 @@ Sisäinen trip säilyy aina täydellä tarkkuudella. Kymmenen metrin näyttö ka
 
 Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on vähintään 10 km, näyttö käyttää vähintään 10 metrin muotoa, esimerkiksi `12.34`, nopeudesta riippumatta.
 
-## 4.4 Layout-profiilit
+## 4.4 Trip 2 ja ulkoinen tripnäyttö
+
+- Trip 2 MUST olla tarkasteltavissa vähintään yhdessä pääkompun näkymässä ilman kilpailutilan muuttamista.
+- Trip 1 ja Trip 2 merkitään yksiselitteisesti `TRIP 1` ja `TRIP 2`.
+- Trip 2:n näyttäminen ei saa syrjäyttää ajonäkymän kriittisiä tietoja. Samanaikainen näyttäminen pääajonäkymässä ei ole ensimmäisen vaiheen vaatimus.
+- Pääkompun Trip 1- ja Trip 2 -näkymät käyttävät pääkompun omaa `TripDisplayMode`-asetusta.
+- Ulkoisen näytön tarkkuus `ONE_METER` tai `TEN_METERS` on ulkoisen laitteen paikallinen asetus. Se MUST NOT seurata tai muuttaa pääkompun triptarkkuutta.
+- Ulkoisessa näytössä lähde `TRIP_1` tai `TRIP_2` sekä tarkkuus MUST ilmaista yksiselitteisesti.
+- Yhteyden vanhentuminen MUST näkyä erillisenä tilana; viimeistä arvoa ei saa esittää uutena mittauksena.
+
+## 4.5 Layout-profiilit
 
 Jokaisella widgetillä on porttikohtaiset prosenttiarvot `(x, y, w, h)` sekä `fontScale`. Profiilit ovat nimettyjä ja validoituja; käyttäjä ei rakenna vapaasti päällekkäisiä alueita.
 
@@ -78,7 +88,7 @@ Ensimmäiset profiilit:
 
 Ensimmäisessä toteutuksessa MUST olla `INTERNAL_TRIP`. `EXTERNAL_TRIP` toteutetaan ulkoisen näytön yhteydessä.
 
-## 4.5 JAT-tulos
+## 4.6 JAT-tulos
 
 JAT-vaihtopisteen painallushetkellä:
 
