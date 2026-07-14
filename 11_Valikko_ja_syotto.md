@@ -22,7 +22,8 @@ Vähimmäissisältö:
 4. mittarikerroin ja mittis
 5. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
 6. näyttöasetukset
-7. painike- ja muut järjestelmäasetukset.
+7. tripit ja ulkoisen tripnäytön lähde
+8. painike- ja muut järjestelmäasetukset.
 
 Näyttöasetukset:
 
@@ -94,3 +95,19 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 ## 11.6 Lisämääräys ja tiekatko
 
 Vaihtopisteen pitkä painallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan. Ylös/alas vaihtaa, oikea avaa ja vasen peruuttaa. Varsinaiset säännöt ovat sivulla [Lisämääräys ja tiekatko](12_Tiekatko_TK).
+
+
+## 11.7 Tripit ja ulkoinen tripnäyttö
+
+Trip-valikon vähimmäissisältö:
+
+1. `NOLLAA TRIP 1`
+2. `NOLLAA TRIP 2`
+3. `ULKOINEN TRIP: TRIP 1 / TRIP 2`
+
+- Pääkompun erillinen Trip 1 -painike nollaa aina vain Trip 1:n.
+- Pääkompun erillinen Trip 2 -painike nollaa aina vain Trip 2:n.
+- Painikkeiden toiminta ei vaihdu avoinna olevan näkymän mukaan.
+- Trip 2:n nollaus ei kuulu JAT-automaatioon.
+- Ulkoisen näytön nollauspyyntö sisältää kanavan. Pääkompu nollaa vain pyynnössä nimetyn tripin.
+- Ulkoisen näytön paikallista 1 m / 10 m tarkkuutta ei aseteta pääkompun valikosta.
