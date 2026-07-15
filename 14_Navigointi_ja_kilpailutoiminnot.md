@@ -11,8 +11,8 @@ Tämä sivu antaa nopean kokonaiskuvan. Normatiiviset arvot ja poikkeukset ovat 
 
 ## 14.2 Ajomääräyksen valmistelu
 
-1. Valitaan kilpailutyyppi ja JAT-tyypit.
-2. Syötetään pistevälit järjestyksessä TIME- tai SPEED-määräyksinä.
+1. Uuden ajomääräyksen alussa valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valintaa ei voi muuttaa aloittamatta ajomääräystä alusta.
+2. Syötetään pistevälit järjestyksessä TIME- tai SPEED-määräyksinä. Pistekohtaiset `JatType`-valinnat säilyttävät datamallissa määritetyn merkityksensä.
 3. Merkitään JAT:t, mittikset ja maali.
 4. Validoidaan, ettei nolla-arvoja ole ja että maali on määritelty.
 
