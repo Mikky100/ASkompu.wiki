@@ -34,6 +34,15 @@ Näyttöasetukset:
 
 Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edistyneeseen valikkoon.
 
+### Ajomääräyksen tila ja avaaminen
+
+- Laitteessa on normaalisti joko ei ajomääräystä tai yksi nykyinen ajomääräys.
+- Ajomääräyksistä ei ylläpidetä oletuksena arkistoa eikä käyttäjä valitse useasta ajomääräyksestä aktiivista.
+- Päävalikon `AJOMÄÄRÄYS` avaa yhtenäisen uuden ajomääräyksen luonnin, jos ajomääräystä ei ole.
+- Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa sen pistevälien selaamisen ja muokkauksen.
+- Uuden ajomääräyksen luonti on yksi jatkuva työnkulku. Kohdan 11.3 pistevälien syöttöä ei jaeta päävalikon irrallisiksi toiminnoiksi.
+
+
 ## 11.3 Pistevälien syöttö
 
 Syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
