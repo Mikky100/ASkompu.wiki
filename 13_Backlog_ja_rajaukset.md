@@ -29,6 +29,6 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 - Vaihtopisteitä arvioidaan olevan alle 200; nykyinen määrittely ei aseta kovaa käyttäjärajaa.
 - Ajomääräyksessä pitää olla vähintään yksi pisteväli ja yksi maali.
 - TIME-arvo on 1–3599 s.
-- SPEED on positiivinen tasaluku km/h.
+- SPEED on kaksinumeroinen kokonaisluku 1–99 km/h.
 - Mittis on positiivinen kokonaislukumäärä metrejä.
 - Kosketusnäyttö ei ole kilpailukäytön edellytys.

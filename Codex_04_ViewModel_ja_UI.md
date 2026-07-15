@@ -7,6 +7,7 @@ Core tuottaa merkityksen; UI-portti muotoilee merkkijonot ja pikselit. Formaatio
 ```text
 screen: DRIVE | JAT_RESULT | EDIT_START_TIME | AT_OVERLAY |
         MENU | EDIT | FINISH_RESULT
+textColor: WHITE | RED | GREEN
 
 clock:
   value: ClockTime
@@ -102,6 +103,8 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 - Päivitä vain muuttuneet glyphit/alueet, jos portti hyötyy siitä.
 - Täysi laskentatarkkuus säilyy corella; renderöinti ei saa muuttaa runtime-arvoa.
 - Kirkkaus- ja päivä/yöasetukset ovat porttikohtaisia, kunnes ne lisätään toiminnalliseen määrittelyyn.
+- `textColor` korvaa oletusprofiilin valkoisen tekstin valitulla värillä.
+  Korostus-, virhe-, otsikko- ja disabled-värien semanttinen merkitys säilyy.
 
 
 ## ExternalTripDisplayModel
@@ -120,10 +123,3 @@ stale: bool
 - Ulkoisen näytön tarkkuus ei saa muuttaa pääkompun `DisplayModel`-arvoja.
 - Ulkoinen näyttö ilmaisee lähteen, paikallisen tarkkuuden ja vanhentuneen yhteyden.
 - Nollaus näkyy vasta pääkompun vahvistamassa tilapäivityksessä.
-
-## Tekstivärin tarkennus 2026-07-16
-
-`DisplayModel` sisältää semanttisen `textColor: WHITE | RED | GREEN` -arvon.
-Renderöinti käyttää sitä kaikissa kohdissa, jotka oletusprofiili piirtää
-valkoisina. Arvo ei muuta korostus-, virhe-, otsikko- tai disabled-värien
-semanttista merkitystä. Oletus on `WHITE`.

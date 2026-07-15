@@ -16,6 +16,7 @@ TripDisplayMode   = METER | TEN_METER | AUTO
 ExternalTripPrecision = ONE_METER | TEN_METERS
 TimeDeltaFormat   = SECONDS | MINUTES_SECONDS
 DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
+TextColor         = WHITE | RED | GREEN
 ```
 
 ## RouteOrder
@@ -23,6 +24,8 @@ DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
 ```text
 schemaVersion: uint16
 competitionType: CompetitionType
+startHour: uint8                         # 0..23
+startMinute: uint8                       # 0..59
 segments: SegmentDefinition[]
 ```
 
@@ -39,12 +42,17 @@ endPointIndex: uint16
 segmentType: SegmentType
 value:
   TIME   -> durationSeconds: uint16       # 1..3599
-  SPEED  -> speedKmh: uint16              # > 0
-  MITTIS -> referenceDistanceM: uint32    # > 0
+  SPEED  -> speedKmh: uint16              # 1..99
+  MITTIS -> referenceDistanceM: uint32    # 1000..9999
+            mittisDurationSeconds: uint16 # 1..3599, saman pistevälin ajoaika
 pointTypeAtEnd: PointType
 jatType: optional<JatType>
 jatOffsetMinutes: optional<int16>
 ```
+
+MITTIS on yksi pisteväli. `referenceDistanceM` ja `mittisDurationSeconds`
+kuuluvat samaan `SegmentDefinition`-arvoon; MITTIS ei muodosta erillistä
+seuraavaa TIME-segmenttiä.
 
 ## RuntimeState
 
@@ -93,6 +101,7 @@ longPressDelayMs: uint16
 repeatRateHz: uint16
 
 displayProfile: DisplayProfileId
+textColor: TextColor                 # default WHITE
 showWidgetLabels: bool             # default false
 timeDeltaFormat: TimeDeltaFormat   # default SECONDS
 jatResultSeconds: uint8            # 0..20, default 5
@@ -178,30 +187,4 @@ source: MAIN_TRIP1_BUTTON | MAIN_TRIP2_BUTTON | FOOT_RESET |
         MAIN_MENU | EXTERNAL_TRIP_DISPLAY | TEST
 commandId: optional<uint64>
 ```
-
-## Datamallin tarkennukset 2026-07-16
-
-Seuraavat kentät täydentävät yllä olevia malleja. Aiemmat lyhyemmät mallit
-säilytetään historiallisina ristiriitakohtina.
-
-```text
-TextColor = WHITE | RED | GREEN
-
-RouteOrder:
-  schemaVersion: uint16
-  competitionType: CompetitionType
-  startHour: uint8                       # 0..23
-  startMinute: uint8                     # 0..59
-  segments: SegmentDefinition[]
-
-SegmentDefinition, kun segmentType == MITTIS:
-  referenceDistanceM: uint32             # 1000..9999
-  mittisDurationSeconds: uint16           # 1..3599
-
-PersistentSettings:
-  textColor: TextColor                    # default WHITE
-```
-
-`SPEED.speedKmh` validoidaan alueelle 1–99. MITTIS sisältää yhden pistevälin
-referenssimatkan ja ajoajan; se ei muodosta erillistä seuraavaa TIME-segmenttiä.
 

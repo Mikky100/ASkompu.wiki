@@ -17,8 +17,8 @@ Ajonäytössä ylös avaa päävalikon viimeisestä ja alas ensimmäisestä kohd
 Vähimmäissisältö:
 
 1. ajomääräys ja pistevälit
-2. kellonaika ja lähtöajan korjaus
-3. mittarikerroin ja mittis
+2. `KELLO`, joka avaa kellonajan muokkauksen suoraan
+3. `KERROIN`, joka avaa mittarinkertoimen muokkauksen suoraan
 4. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
 5. näyttöasetukset
 6. tripit ja ulkoisen tripnäytön lähde
@@ -30,6 +30,12 @@ Näyttöasetukset:
 - näyttöselitteet pois/päälle
 - aikaeron muoto: sekunnit / minuutit ja sekunnit
 - trip-tarkkuus: 1 m / 10 m / automaatti.
+- tekstin väri: valkoinen / punainen / vihreä.
+
+Tekstin värin oletus on valkoinen. Valinta vaihtaa kaikki käyttöliittymän
+elementit, jotka oletusprofiilissa piirretään valkoisina. Semanttiset
+korostusvärit, virheväri ja himmeät tai pois käytöstä olevat tekstit säilyttävät
+oman merkityksensä.
 
 Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edistyneeseen valikkoon.
 
@@ -47,14 +53,14 @@ Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edi
 
 ## 11.3 Pistevälien syöttö
 
-Ennen ensimmäisen pistevälin syöttöä valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valinta lukitaan koko ajomääräykseen.
+Ennen ensimmäisen pistevälin syöttöä valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valinta lukitaan koko ajomääräykseen. Sen jälkeen syötetään kilpailun lähtöaika `HH:MM`, joka tallennetaan ajomääräykseen.
 
 Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
 
 ### Vaihe A: määräystyyppi
 
 - Oletus on `AIKA`.
-- Ylös/alas vaihtaa `AIKA` ↔ `NOPEUS`.
+- Ylös/alas vaihtaa `AIKA` ↔ `NOPEUS` ↔ `MITTIS`.
 - Oikea siirtyy arvoon.
 
 ### Vaihe B: arvo
@@ -62,8 +68,8 @@ Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajom
 | Tyyppi | Syöttö | Validointi | Ajonäyttö |
 |---|---|---|---|
 | `TIME` | minuutit ja sekunnit | 1–3599 s | `M:SS`, esimerkiksi `3:40` |
-| `SPEED` | kokonaisluku | > 0 km/h | esimerkiksi `42` |
-| `MITTIS` | kokonaiset metrit | > 0 m | ei ajonäytön pisteväliarvona |
+| `SPEED` | kaksinumeroinen kokonaisluku | 1–99 km/h | esimerkiksi `42` |
+| `MITTIS` | ensin kokonaiset metrit, sitten saman välin aika | 1000–9999 m ja 1–3599 s | mittisrivillä matka ja `M:SS` |
 
 - Kursori aloittaa vasemmanpuoleisesta muokattavasta numerosta.
 - Ylös/alas muuttaa numeroa.
@@ -80,10 +86,9 @@ Viimeisen numeron jälkeen valitaan:
 
 1. `SEURAAVA` (oletus)
 2. `JAT`
-3. `MITTIS`
-4. `MAALI`, kun ajomääräys päätetään.
+3. `MAALI`, kun ajomääräys päätetään.
 
-Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaiset parametrit. `MITTIS` luo seuraavaksi erityisen `MITTIS`-segmentin ja avaa referenssimatkan syötön.
+Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaiset parametrit. MITTIS on määräystyyppi eikä jatkotoiminto. Se sisältää yhden pistevälin 1000–9999 metrin referenssimatkan ja TIME-muotoisen ajoajan; MITTIS-ajaksi ei voi valita SPEED-määräystä.
 
 ## 11.4 Ajomääräyksen muokkaus
 
@@ -93,7 +98,9 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 - Hyväksytty muutos jää voimaan eteenpäin siirryttäessä.
 - Pitkä vasen hylkää vain keskeneräisen pistevälimuutoksen kilpailun aikana.
 - Jos keskeneräisessä ajomääräyksessä ei ole maalia, pitkä vasen kysyy keskeytyksen: vasen = ei, oikea = kyllä.
-- Pistevälit selataan ylös/alas. Näkymä avautuu ennen kilpailua ensimmäiseen ja kilpailun aikana aktiiviseen pisteväliin.
+- Ajomääräyksen selaus alkaa kilpailun lähtöajasta muodossa `LÄHTÖ HH:MM`. Sen jälkeen pistevälit selataan ylös/alas. Kilpailun aikana näkymä MAY avautua aktiiviseen pisteväliin.
+- MITTIS-rivi näyttää sekä referenssimatkan että saman välin syötetyn ajan, myös viimeisenä pistevälinä.
+- Ensimmäinen pisteväli esitetään `L-1` ja maali päätepisteenä `M`, esimerkiksi `3-M`.
 - Oikea avaa valitun pistevälin muokkaukseen.
 - Vasen palaa selausnäkymästä tai peruuttaa keskeneräisen muokkauksen navigointimallin mukaisesti.
 
@@ -106,6 +113,7 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 - Vasen hylkää muutoksen.
 - Näytöllä MAY näkyä pienempänä nykyinen kellonaika, JAT-tuloaika ja lopullinen aikaero.
 - Hyväksymisen jälkeen JAT-tuloaika poistuu näytöltä.
+- JAT-valintojen käyttöliittymätekstit ovat `JAT+AIKA`, `JAT+MLA` ja `JAT+ULA`. Domainin `JatType`-tunnisteet säilyvät ennallaan.
 
 ## 11.6 Lisämääräys ja tiekatko
 
@@ -126,46 +134,3 @@ Trip-valikon vähimmäissisältö:
 - Trip 2:n nollaus ei kuulu JAT-automaatioon.
 - Ulkoisen näytön nollauspyyntö sisältää kanavan. Pääkompu nollaa vain pyynnössä nimetyn tripin.
 - Ulkoisen näytön paikallista 1 m / 10 m tarkkuutta ei aseteta pääkompun valikosta.
-
-## 11.8 Tarkennukset 2026-07-16
-
-Tämä kohta on uudempi tarkennus kohtiin 11.2–11.4. Aiemmat kohdat säilytetään
-historiallisen ristiriidan näkyvyyden vuoksi.
-
-### Päävalikko
-
-- `AJOMÄÄRÄYS` avaa luonnin tai nykyisen ajomääräyksen selauksen.
-- `KELLO` avaa kellonajan muokkauksen suoraan päävalikosta.
-- `KERROIN` avaa mittarinkertoimen muokkauksen suoraan päävalikosta.
-- Erillistä `LÄHTÖAJAN KORJAUS` -valintaa ei näytetä päävalikossa.
-- Erillistä `MITTIS`-valintaa ei näytetä kertoimen yhteydessä, koska mittis on
-  ajomääräyksen pisteväli.
-
-Ajomääräyksen selaus alkaa kilpailun lähtöajasta muodossa `LÄHTÖ HH:MM`.
-Ylös/alas siirtyy lähtöajan ja pistevälien välillä. Pistevälin oikea avaa sen
-muokkaukseen; lähtöaika on tässä näkymässä tieto.
-
-### Pistevälien syötön tarkennus
-
-- Määräystyyppi valitaan joukosta `AIKA`, `NOPEUS`, `MITTIS`.
-- `NOPEUS` on kaksinumeroinen kokonaisluku 1–99 km/h.
-- `MITTIS` sisältää samalle pistevälille sekä 1000–9999 metrin
-  referenssimatkan että TIME-muotoisen ajoajan 1–3599 sekuntia.
-- MITTIS-syötössä annetaan ensin metrit ja heti niiden jälkeen saman
-  pistevälin ajoaika. MITTIS-ajaksi ei voi valita SPEED-määräystä.
-- MITTIS ei ole jatkotoiminto. Jatkotoiminnot ovat `SEURAAVA`, `JAT` ja
-  `MAALI`.
-- Ajomääräyksen selauksessa MITTIS-rivi näyttää sekä referenssimatkan että
-  syötetyn ajan, myös silloin kun MITTIS on viimeinen pisteväli.
-- Ensimmäinen pisteväli esitetään `L-1` ja maali päätepisteenä `M`, esimerkiksi
-  `3-M`.
-
-JAT-valintojen käyttöliittymätekstit ovat `JAT+AIKA`, `JAT+MLA` ja `JAT+ULA`.
-Domainin `JatType`-tunnisteita ei muuteta.
-
-### Tekstin väri
-
-Näyttöasetuksissa on `TEKSTIN VÄRI`, jonka arvot ovat `VALKOINEN` (oletus),
-`PUNAINEN` ja `VIHREÄ`. Valinta vaihtaa kaikki käyttöliittymän elementit, jotka
-oletusprofiilissa piirretään valkoisina. Semanttiset korostusvärit, virheväri ja
-himmeät/pois käytöstä olevat tekstit säilyttävät oman merkityksensä.

@@ -12,6 +12,8 @@ SettingsRepository.save(changedFields)
 - Virheellinen kenttä palautetaan oletukseen rikkomatta muita kelvollisia kenttiä.
 - Kirjoita vain muuttuneet arvot.
 - UI tekee yhden hallitun kirjoituksen hyväksynnässä tai valikosta poistuttaessa.
+- `textColor` tallennetaan arvona `WHITE`, `RED` tai `GREEN`; puuttuva,
+  tuntematon tai vanhan skeeman arvo palautuu oletukseen `WHITE`.
 - Pääkompu tallentaa `externalTripSource`-valinnan.
 - Ulkoinen näyttö tallentaa paikallisen `ExternalTripPrecision`-asetuksensa omaan asetusvarastoonsa; sitä ei tallenneta pääkompun asetuksiin.
 
@@ -75,10 +77,3 @@ Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Raj
 Runtime-snapshotin rakenne varaa erilliset arvot `trip1DistanceFixed` ja `trip2DistanceFixed`. Trip 2:n palautuminen täydellisestä sähkökatkosta kuuluu samaan myöhempään crash-safe-päätökseen muun runtime-tilan kanssa.
 
 Näin crash-safe snapshot voidaan lisätä muuttamatta core-malleja.
-
-## Tekstivärin tallennus 2026-07-16
-
-`PersistentSettings.textColor` tallennetaan pääkompun asetusvarastoon. Sallittu
-arvojoukko on `WHITE`, `RED`, `GREEN`; puuttuva, tuntematon tai vanhan skeeman
-arvo palautuu oletukseen `WHITE`. Valinta kirjoitetaan kerran hyväksynnän
-yhteydessä eikä renderöinnin aikana.
