@@ -18,6 +18,18 @@ TimeDeltaFormat   = SECONDS | MINUTES_SECONDS
 DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
 ```
 
+## RouteOrder
+
+```text
+schemaVersion: uint16
+competitionType: CompetitionType
+segments: SegmentDefinition[]
+```
+
+- `competitionType` valitaan arvoksi `EMIT` tai `NON_EMIT` ennen ensimmäisen pistevälin syöttöä.
+- Kenttä on ajomääräyksen sisällä muuttumaton. Kilpailutyypin vaihtaminen luo uuden ajomääräysluonnoksen alusta.
+- `JatType` säilyttää enumeraatiossa määritetyn nykyisen merkityksensä: `MANNED_JAT`, `EMIT_JAT_OFFSET`, `EMIT_MLA` tai `EMIT_ULA`.
+
 ## SegmentDefinition
 
 ```text
