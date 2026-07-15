@@ -29,6 +29,40 @@ EventRepository.readFrom(eventId | clockTime)
 - JAT- ja maalioperaation `EventRecord` ja `StageResult` pitää tallentaa yhtenä loogisena transaktiona.
 - Takautuva uudelleenlaskenta saa lukea historiaa mutta ei hiljaisesti muuttaa alkuperäisiä havaintoja.
 
+## Ajomääräysvarasto
+
+Laitteessa on oletuksena enintään yksi nykyinen ajomääräys. Sitä ei tallenneta append-only-arkistoksi.
+
+```
+RouteOrderStore.load() -> optional<RouteOrder>
+RouteOrderStore.replace(validatedRouteOrder)
+RouteOrderStore.clear()
+```
+
+- Luonti ja muokkaus tehdään työmuistiin erilliseen luonnokseen. Keskeneräinen luonnos ei muuta nykyistä ajomääräystä.
+- Vain kokonaisuutena validoitu ajomääräys korvaa nykyisen ajomääräyksen.
+- `replace()` MUST olla loogisesti atominen: sähkökatko tai epäonnistunut kirjoitus ei saa jättää puolikasta ajomääräystä nykyiseksi.
+- Ajomääräyksen tallennus erotetaan hitaasti muuttuvista `PersistentSettings`-asetuksista. Toteutus MAY käyttää ajomääräykselle muuttuvan kokoista tallennustapaa.
+- Ajomääräyksen korvaaminen ei kasvata pysyvää muistinkäyttöä jokaisella muokkauksella.
+
+## Tuleva tuonti ulkoisesta sovelluksesta
+
+Tallennus ja validointi eivät saa riippua Bluetoothista tai käyttöliittymästä. Tavoiteltu riippuvuussuunta on:
+
+```
+Android-sovellus
+  -> BluetoothTransport
+  -> RouteOrderImportPort
+  -> RouteOrderCodec
+  -> RouteOrderValidator
+  -> RouteOrderStore.replace()
+```
+
+- Sama validointi MUST suorittaa sekä laitteella syötetylle että ulkoa tuodulle ajomääräykselle.
+- Siirtomuotoa ei lukita vielä JSON-, CBOR- tai binäärimuodoksi.
+- Tulevan siirtomuodon MUST sisältää skeemaversio ja pituustieto sekä SHOULD sisältää eheystarkistus.
+- Tuotu ajomääräys otetaan käyttöön vasta onnistuneen dekoodauksen, validoinnin ja atomisen korvauksen jälkeen.
+
 ## Runtime-palautus
 
 Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Rajapinnan SHOULD kuitenkin erottaa:
