@@ -17,13 +17,12 @@ Ajonäytössä ylös avaa päävalikon viimeisestä ja alas ensimmäisestä kohd
 Vähimmäissisältö:
 
 1. ajomääräys ja pistevälit
-2. kilpailutyyppi ja JAT-tyypit
-3. kellonaika ja lähtöajan korjaus
-4. mittarikerroin ja mittis
-5. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
-6. näyttöasetukset
-7. tripit ja ulkoisen tripnäytön lähde
-8. painike- ja muut järjestelmäasetukset.
+2. kellonaika ja lähtöajan korjaus
+3. mittarikerroin ja mittis
+4. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
+5. näyttöasetukset
+6. tripit ja ulkoisen tripnäytön lähde
+7. painike- ja muut järjestelmäasetukset.
 
 Näyttöasetukset:
 
@@ -41,11 +40,16 @@ Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edi
 - Päävalikon `AJOMÄÄRÄYS` avaa yhtenäisen uuden ajomääräyksen luonnin, jos ajomääräystä ei ole.
 - Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa sen pistevälien selaamisen ja muokkauksen.
 - Uuden ajomääräyksen luonti on yksi jatkuva työnkulku. Kohdan 11.3 pistevälien syöttöä ei jaeta päävalikon irrallisiksi toiminnoiksi.
+- Luonnin ensimmäinen vaihe valitsee `CompetitionType`-arvon `EMIT` tai `NON_EMIT`.
+- Valittua `CompetitionType`-arvoa ei voi muuttaa ajomääräyksen luonnin tai myöhemmän muokkauksen aikana. Tyypin vaihtaminen edellyttää nykyisen luonnoksen tai ajomääräyksen korvaamista kokonaan alusta luotavalla ajomääräyksellä.
+- `JatType` säilyttää nykyisessä datamallissa määritetyn merkityksensä eikä tarkoita `EMIT` / `NON_EMIT` -valintaa.
 
 
 ## 11.3 Pistevälien syöttö
 
-Syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
+Ennen ensimmäisen pistevälin syöttöä valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valinta lukitaan koko ajomääräykseen.
+
+Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
 
 ### Vaihe A: määräystyyppi
 
@@ -89,7 +93,9 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 - Hyväksytty muutos jää voimaan eteenpäin siirryttäessä.
 - Pitkä vasen hylkää vain keskeneräisen pistevälimuutoksen kilpailun aikana.
 - Jos keskeneräisessä ajomääräyksessä ei ole maalia, pitkä vasen kysyy keskeytyksen: vasen = ei, oikea = kyllä.
-- Valmiita arvoja voi selata read-only-tilassa; vasen MAY avata valitun kohdan muokkaukseen.
+- Pistevälit selataan ylös/alas. Näkymä avautuu ennen kilpailua ensimmäiseen ja kilpailun aikana aktiiviseen pisteväliin.
+- Oikea avaa valitun pistevälin muokkaukseen.
+- Vasen palaa selausnäkymästä tai peruuttaa keskeneräisen muokkauksen navigointimallin mukaisesti.
 
 ## 11.5 JAT-lähtöajan syöttö
 
