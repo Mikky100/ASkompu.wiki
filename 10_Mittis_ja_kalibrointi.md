@@ -42,3 +42,22 @@ Kaikilla asetuksilla MUST olla validoitu oletusarvo. Tallennuksessa käytetään
 - Valikkoarvo kirjoitetaan hyväksynnässä tai hallitusti valikosta poistuttaessa.
 - Tiheästi muuttuvaa runtime-dataa ei kirjoiteta jokaisella tickillä.
 - Virheellinen tai tuntematon arvo korvataan oletuksella ja kirjataan diagnostiikkaan.
+
+## 10.5 MITTIS-pistevälin kilpailunaikainen kalibrointi (tarkennus 2026-07-16)
+
+MITTIS on yksi täsmällinen pisteväli, ei kahden peräkkäisen segmentin yhdistelmä.
+Ajomääräys sisältää samalle välille referenssimatkan `D_ref` ja ajoajan.
+
+- Mittaus alkaa pistevälin alkupainalluksesta.
+- Mittaus päättyy saman pistevälin loppupainallukseen.
+- `D_meas` on täsmälleen näiden painallusten välillä nykyisellä kertoimella
+  laskettu todellinen ajomatka.
+- Pistevälin päättyessä lasketaan `K_new = K_old × (D_ref / D_meas)`.
+- Kompu näyttää nykyisen ja ehdotetun kertoimen, esimerkiksi `1252 -> 1248`.
+- Oletusvalinta on `VAIHDA`. Oikea hyväksyy uuden kertoimen ja vasen hylkää
+  ehdotuksen.
+- Hyväksytty kerroin vaikuttaa vain tuleviin pulsseihin. Aiemmin tallennettuja
+  matkoja tai kilpailutapahtumia ei lasketa uudelleen.
+
+Tämän kilpailunaikainen tilakone ja painallustapahtumiin kytkentä toteutetaan
+kilpailukulun yhteydessä; ajomääräysmalli ja syöttö varaavat tiedot valmiiksi.

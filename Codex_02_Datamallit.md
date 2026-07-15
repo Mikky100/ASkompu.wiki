@@ -179,3 +179,29 @@ source: MAIN_TRIP1_BUTTON | MAIN_TRIP2_BUTTON | FOOT_RESET |
 commandId: optional<uint64>
 ```
 
+## Datamallin tarkennukset 2026-07-16
+
+Seuraavat kentät täydentävät yllä olevia malleja. Aiemmat lyhyemmät mallit
+säilytetään historiallisina ristiriitakohtina.
+
+```text
+TextColor = WHITE | RED | GREEN
+
+RouteOrder:
+  schemaVersion: uint16
+  competitionType: CompetitionType
+  startHour: uint8                       # 0..23
+  startMinute: uint8                     # 0..59
+  segments: SegmentDefinition[]
+
+SegmentDefinition, kun segmentType == MITTIS:
+  referenceDistanceM: uint32             # 1000..9999
+  mittisDurationSeconds: uint16           # 1..3599
+
+PersistentSettings:
+  textColor: TextColor                    # default WHITE
+```
+
+`SPEED.speedKmh` validoidaan alueelle 1–99. MITTIS sisältää yhden pistevälin
+referenssimatkan ja ajoajan; se ei muodosta erillistä seuraavaa TIME-segmenttiä.
+

@@ -126,3 +126,9 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 | `tripAutoDwellMs` | 1500 | portin validoima alue |
 | `jatResultSeconds` | 5 | 0–20 s |
 | `atDisplayDistanceM` | 10 | 1–20 m |
+
+## 4.9 Tekstiväri (tarkennus 2026-07-16)
+
+Näyttöasetuksen `textColor` arvot ovat `WHITE`, `RED` ja `GREEN`; oletus on
+`WHITE`. Valinta korvaa oletusprofiilin valkoisen tekstin valitulla värillä.
+Muut semanttiset värit säilyvät ennallaan.

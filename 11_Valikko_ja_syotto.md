@@ -126,3 +126,46 @@ Trip-valikon vähimmäissisältö:
 - Trip 2:n nollaus ei kuulu JAT-automaatioon.
 - Ulkoisen näytön nollauspyyntö sisältää kanavan. Pääkompu nollaa vain pyynnössä nimetyn tripin.
 - Ulkoisen näytön paikallista 1 m / 10 m tarkkuutta ei aseteta pääkompun valikosta.
+
+## 11.8 Tarkennukset 2026-07-16
+
+Tämä kohta on uudempi tarkennus kohtiin 11.2–11.4. Aiemmat kohdat säilytetään
+historiallisen ristiriidan näkyvyyden vuoksi.
+
+### Päävalikko
+
+- `AJOMÄÄRÄYS` avaa luonnin tai nykyisen ajomääräyksen selauksen.
+- `KELLO` avaa kellonajan muokkauksen suoraan päävalikosta.
+- `KERROIN` avaa mittarinkertoimen muokkauksen suoraan päävalikosta.
+- Erillistä `LÄHTÖAJAN KORJAUS` -valintaa ei näytetä päävalikossa.
+- Erillistä `MITTIS`-valintaa ei näytetä kertoimen yhteydessä, koska mittis on
+  ajomääräyksen pisteväli.
+
+Ajomääräyksen selaus alkaa kilpailun lähtöajasta muodossa `LÄHTÖ HH:MM`.
+Ylös/alas siirtyy lähtöajan ja pistevälien välillä. Pistevälin oikea avaa sen
+muokkaukseen; lähtöaika on tässä näkymässä tieto.
+
+### Pistevälien syötön tarkennus
+
+- Määräystyyppi valitaan joukosta `AIKA`, `NOPEUS`, `MITTIS`.
+- `NOPEUS` on kaksinumeroinen kokonaisluku 1–99 km/h.
+- `MITTIS` sisältää samalle pistevälille sekä 1000–9999 metrin
+  referenssimatkan että TIME-muotoisen ajoajan 1–3599 sekuntia.
+- MITTIS-syötössä annetaan ensin metrit ja heti niiden jälkeen saman
+  pistevälin ajoaika. MITTIS-ajaksi ei voi valita SPEED-määräystä.
+- MITTIS ei ole jatkotoiminto. Jatkotoiminnot ovat `SEURAAVA`, `JAT` ja
+  `MAALI`.
+- Ajomääräyksen selauksessa MITTIS-rivi näyttää sekä referenssimatkan että
+  syötetyn ajan, myös silloin kun MITTIS on viimeinen pisteväli.
+- Ensimmäinen pisteväli esitetään `L-1` ja maali päätepisteenä `M`, esimerkiksi
+  `3-M`.
+
+JAT-valintojen käyttöliittymätekstit ovat `JAT+AIKA`, `JAT+MLA` ja `JAT+ULA`.
+Domainin `JatType`-tunnisteita ei muuteta.
+
+### Tekstin väri
+
+Näyttöasetuksissa on `TEKSTIN VÄRI`, jonka arvot ovat `VALKOINEN` (oletus),
+`PUNAINEN` ja `VIHREÄ`. Valinta vaihtaa kaikki käyttöliittymän elementit, jotka
+oletusprofiilissa piirretään valkoisina. Semanttiset korostusvärit, virheväri ja
+himmeät/pois käytöstä olevat tekstit säilyttävät oman merkityksensä.

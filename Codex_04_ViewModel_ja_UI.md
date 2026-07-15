@@ -120,3 +120,10 @@ stale: bool
 - Ulkoisen näytön tarkkuus ei saa muuttaa pääkompun `DisplayModel`-arvoja.
 - Ulkoinen näyttö ilmaisee lähteen, paikallisen tarkkuuden ja vanhentuneen yhteyden.
 - Nollaus näkyy vasta pääkompun vahvistamassa tilapäivityksessä.
+
+## Tekstivärin tarkennus 2026-07-16
+
+`DisplayModel` sisältää semanttisen `textColor: WHITE | RED | GREEN` -arvon.
+Renderöinti käyttää sitä kaikissa kohdissa, jotka oletusprofiili piirtää
+valkoisina. Arvo ei muuta korostus-, virhe-, otsikko- tai disabled-värien
+semanttista merkitystä. Oletus on `WHITE`.

@@ -75,3 +75,10 @@ Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Raj
 Runtime-snapshotin rakenne varaa erilliset arvot `trip1DistanceFixed` ja `trip2DistanceFixed`. Trip 2:n palautuminen täydellisestä sähkökatkosta kuuluu samaan myöhempään crash-safe-päätökseen muun runtime-tilan kanssa.
 
 Näin crash-safe snapshot voidaan lisätä muuttamatta core-malleja.
+
+## Tekstivärin tallennus 2026-07-16
+
+`PersistentSettings.textColor` tallennetaan pääkompun asetusvarastoon. Sallittu
+arvojoukko on `WHITE`, `RED`, `GREEN`; puuttuva, tuntematon tai vanhan skeeman
+arvo palautuu oletukseen `WHITE`. Valinta kirjoitetaan kerran hyväksynnän
+yhteydessä eikä renderöinnin aikana.
