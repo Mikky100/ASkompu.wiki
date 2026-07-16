@@ -139,3 +139,10 @@ Trip-valikon vähimmäissisältö:
 - Trip 2:n nollaus ei kuulu JAT-automaatioon.
 - Ulkoisen näytön nollauspyyntö sisältää kanavan. Pääkompu nollaa vain pyynnössä nimetyn tripin.
 - Ulkoisen näytön paikallista 1 m / 10 m tarkkuutta ei aseteta pääkompun valikosta.
+
+## 11.8 Pisteet ja tapahtumat
+
+- `JAKSOJEN PISTEET` selaa tallennettuja `StageResult`-arvoja järjestyksessä. Ylempi rivi on `JAKSO n  p` ja alempi saman kokoisena `YHTEENSÄ p`; sanaa `DELTA` ei näytetä.
+- `KOKONAISPISTEET` näyttää kaikkien tallennettujen jaksojen saturoivan summan.
+- `TAPAHTUMAT` selaa tapahtumia järjestyksessä ja ilmaisee perutun tapahtuman yksiselitteisesti.
+- Ylös/alas selaa ja vasen palaa tulosvalikkoon. Erillistä `TAKAISIN`-valintaa ei lisätä.

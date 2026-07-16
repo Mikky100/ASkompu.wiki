@@ -4,7 +4,7 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 
 ## 13.1 Lähimmät avoimet päätökset
 
-- Maalituloksen tarkka sisältö, järjestys ja poistuminen näytöltä.
+- Maalituloksen poistuminen näytöltä ja mahdolliset myöhemmät lisätiedot. Ensimmäisen toteutuksen sisältö ja järjestys (`MAALI`, `HH:MM:SS`, `YHTEENSÄ n`) on määritelty.
 - Näyttöprofiilien tarkat pikselimitat ja fontit JC4827W543N- ja 480×320-porteille.
 - Automaattisen trip-tarkkuuden 29/31 km/h rajojen ja 1500 ms viiveen testaus oikeassa autossa.
 - LilyGO 320×170 -profiilin supistussäännöt sekä luettavuus todelliselta katseluetäisyydeltä.

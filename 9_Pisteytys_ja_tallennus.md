@@ -60,7 +60,8 @@ JAT-tapahtumassa `clockTime` on tuloaika ja `deltaMs` lopullinen pysäytetty aik
 
 ## 9.4 Tallennusperiaate
 
+- Ensimmäinen toimiva tapahtumavarasto on järjestyksen säilyttävä RAM-repository. Tapahtumat ja `StageResult`-arvot ovat käytettävissä tulos- ja tapahtumavalikoissa laitteen käynnissäolon ajan.
 - Tapahtumat säilytetään järjestyksessä eikä hyväksyttyä historiaa kirjoiteta hiljaisesti uudelleen.
 - Peruttu tapahtuma merkitään perutuksi; se voidaan säilyttää auditointia varten.
 - Pisteytyksen pitää olla uudelleen laskettavissa tallennetusta `StageResult`- ja tapahtumadatasta.
-- Pysyvyyden tarkka sähkökatkosuojaus on rajattu myöhempään vaiheeseen.
+- RAM-repository ei palauta kilpailuhistoriaa sähkökatkon tai uudelleenkäynnistyksen jälkeen. Pysyvyyden tarkka sähkökatkosuojaus on rajattu myöhempään vaiheeseen.

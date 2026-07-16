@@ -69,7 +69,7 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 2. Tuloaika ja aikaero jäädytetään kuten JAT:ssa.
 3. Jakson pisteet ja kokonaispisteet tallennetaan.
 4. Uutta lähtöaikaa ei ehdoteta.
-5. Maalituloksen tarkka näyttö on [backlogissa](13_Backlog_ja_rajaukset).
+5. Maalituloksessa näytetään `MAALI`, vaihtopisteen jäädytetty kellonaika `HH:MM:SS` ja kokonaispisteet `YHTEENSÄ n`.
 
 ## 14.8 Painikkeet yhdellä silmäyksellä
 

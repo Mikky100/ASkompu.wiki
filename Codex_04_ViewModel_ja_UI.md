@@ -97,6 +97,19 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 - `timeDelta.frozen = true`
 - erillistä ihanneaikaa ei muodosteta näyttöön.
 
+## FINISH_RESULT
+
+- `clock.value` on maalin vaihtopistepainalluksen kellonaika ja pysyy jäädytettynä.
+- Näyttö sisältää otsikon `MAALI`, kellonajan `HH:MM:SS` ja saturoivan kokonaispistemäärän `YHTEENSÄ n`.
+- Maalinäkymä ei näytä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä.
+
+## RESULT_VIEW
+
+- Jaksonäkymä saa `StageResult`-arvon ja kokonaispisteet valmiina corelta.
+- Jakson rivi on `JAKSO n  p`; sanaa `DELTA` ei lisätä.
+- Alempi rivi on `YHTEENSÄ p`, ja se käyttää samaa tekstikokoa jakson pistemäärän kanssa.
+- Tapahtumanäkymä saa valitun `EventRecord`-arvon ja näyttää tapahtumatyypin, kellonajan, jakson, pistevälin sekä peruutusmerkinnän.
+
 ## Renderöinnin käytännöt
 
 - Käytä tasalevyisiä numeroita tai merkkikohtaista sijoittelua.

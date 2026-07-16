@@ -21,6 +21,8 @@ Pakolliset avaimet on lueteltu [datamallissa](Codex_02_Datamallit#persistentsett
 
 ## Tapahtumavarasto
 
+Ensimmäinen toimiva adapteri on järjestyksen säilyttävä RAM-repository. Se toteuttaa saman portin kuin myöhempi pysyvä varasto, mutta sen sisältö menetetään uudelleenkäynnistyksessä.
+
 ```text
 EventRepository.append(EventRecord)
 EventRepository.markCancelled(eventId)

@@ -104,7 +104,8 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 
 - AT näyttää painallushetken `HH:MM:SS` aikaeron paikalla. AT ei jäädytä muuta ajonäyttöä tai laskentaa.
 - AT-näyttö päättyy sivun [Tilat ja jakson kulku](5_Tilat_ja_jakson_kulku) mukaisella näyttömatkalla.
-- Maalissa aikaero ja kellonaika jäädytetään kuten JAT:ssa, minkä jälkeen näytetään maalitulos. Maalituloksen tarkka sisältö on backlogissa.
+- Maalissa aikaero ja vaihtopistepainalluksen kellonaika jäädytetään kuten JAT:ssa. Maalituloksessa näytetään selkeästi `MAALI`, jäädytetty kellonaika muodossa `HH:MM:SS` ja kokonaispisteet muodossa `YHTEENSÄ n`.
+- `WAIT_START`-tilan ajonäkymässä ei näytetä erillistä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä; lähtöä edeltävä aikaero ja muu ajonäyttö riittävät ilmaisemaan tilan.
 
 ## 4.7 Valikko- ja muokkausnäkymät
 
@@ -112,6 +113,12 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Ylös/alas avaavat valikon ajonäytöstä, oikea avaa tai hyväksyy ja vasen palaa tai hylkää.
 - Muokkausnäkymä saa käyttää koko näyttöä.
 - Kontekstiohjeita, kuten `← hylkää` ja `→ hyväksy`, MAY näyttää muokkausnäkymän alareunassa.
+
+### Jaksojen pisteet
+
+- Jakson rivi näytetään muodossa `JAKSO n  p`, jossa `p` on kyseisen jakson pistemäärä. Rivillä ei käytetä sanaa `DELTA`.
+- Alempi kokonaisrivi näytetään muodossa `YHTEENSÄ p`.
+- Jakson pistemäärä ja kokonaispistemäärä piirretään samalla tekstikoolla.
 
 ## 4.8 Parametrit
 

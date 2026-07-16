@@ -23,7 +23,7 @@ Sisäiset laskentamatkat ja käyttäjän tripit ovat toisistaan riippumattomia. 
 - Trip 1 on nykyinen pääasiallinen käyttäjätrip.
 - Trip 1 -painike, jalkanollaus ja ulkoisen näytön `RESET(TRIP_1)` nollaavat Trip 1:n ilman vahvistusta kaikissa käyttötiloissa.
 - Paikallisen painettuna pidettävän Trip 1 -painikkeen aikana Trip 1 pysyy nollassa ja alkaa kertyä vapautuksesta.
-- JAT:ssa vain Trip 1 voidaan nollata määritellyn fyysisen nollapisteen mukaisesti. Jos lähtöaikaa ei vielä ole hyväksytty, Trip 1 voidaan nollata JAT-painalluksessa ja aina uudelleen varsinaisessa ULA/MLA-lähtöpisteessä.
+- Jokainen JAT-painallus nollaa Trip 1:n automaattisesti. `EMIT_MLA`- ja `EMIT_ULA`-kuluissa Trip 1 nollataan aina uudelleen varsinaisessa MLA/ULA-lähtöpisteessä, kun lähtöaika hyväksytään. `MANNED_JAT`- ja `EMIT_JAT_OFFSET`-kuluissa toista automaattinollausta ei tehdä.
 - Takautuva lähtöajan korjaus ei nollaa Trip 1:tä eikä siirrä sen fyysistä nollapistettä.
 - Trip 1 ei vaikuta ihanneaikaan, aikaeroon, SPEED-laskentaan tai pisteisiin.
 

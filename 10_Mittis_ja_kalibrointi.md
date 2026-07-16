@@ -11,6 +11,14 @@ Mittis eli mittarintarkastusmatka määritellään ajomääräyksessä metreinä
 K_new = K_old × (D_ref / D_meas)
 ```
 
+Ensimmäinen toteutus laskee saman positiivisilla kokonaisluvuilla millimetreissä:
+
+```text
+K_new = trunc(K_old × D_ref_mm / D_meas_mm)
+```
+
+Jako katkaistaan alaspäin kohti nollaa eikä välitulosta kerätä liukulukuna. Nolla tai negatiivinen `D_meas_mm` ei tuota hyväksyttävää kerroinehdotusta.
+
 MITTIS on yksi täsmällinen pisteväli. Ajomääräys sisältää samalle välille
 referenssimatkan `D_ref` ja ajoajan.
 
