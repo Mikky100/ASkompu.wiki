@@ -43,12 +43,29 @@ UI jäädyttää tuloajan ja aikaeron `JAT_RESULT`-tilan ajaksi. Ihanneaika ei o
 Päätilan päällä MAY olla yksi UI-tila:
 
 ```text
-DRIVE_VIEW | MAIN_MENU | EDIT_ORDER | EDIT_START_TIME |
+DRIVE_VIEW | MAIN_MENU | ORDER_ACCESS_PROMPT | EDIT_ORDER | EDIT_START_TIME |
 AT_OVERLAY | POINT_UNDO_PROMPT | ADDITIONAL_ORDER_MENU |
 ROAD_BREAK_MENU | RESULT_VIEW
 ```
 
 AT_OVERLAY ei muuta `CompetitionState`-arvoa. Trip reset käsitellään kaikissa UI-tiloissa.
+
+## Ajomääräyksen avaaminen aktiivisessa kilpailutilassa
+
+Kun `AJOMÄÄRÄYS` valitaan päävalikosta ja `CompetitionState` on `WAIT_START` tai `RUNNING`, UI siirtyy tilaan `ORDER_ACCESS_PROMPT`:
+
+```text
+MAIN_MENU
+  └─ AJOMÄÄRÄYS ───────────────> ORDER_ACCESS_PROMPT
+
+ORDER_ACCESS_PROMPT
+  ├─ ylös/alas ────────────────> MUOKKAA ↔ KORVAA
+  ├─ oikea + MUOKKAA ──────────> EDIT_ORDER (nykyinen ajomääräys)
+  ├─ oikea + KORVAA ───────────> EDIT_ORDER (uusi ajomääräys)
+  └─ vasen ────────────────────> MAIN_MENU
+```
+
+Oletusvalinta on `MUOKKAA AJOMÄÄRÄYS`. `KORVAA AJOMÄÄRÄYS` aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. `ORDER_ACCESS_PROMPT` ei muuta `CompetitionState`-arvoa eikä aktiivista ajomääräystä.
 
 ## Normaali vaihtopiste ja undo
 

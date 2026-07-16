@@ -44,7 +44,11 @@ Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edi
 - Laitteessa on normaalisti joko ei ajomääräystä tai yksi nykyinen ajomääräys.
 - Ajomääräyksistä ei ylläpidetä oletuksena arkistoa eikä käyttäjä valitse useasta ajomääräyksestä aktiivista.
 - Päävalikon `AJOMÄÄRÄYS` avaa yhtenäisen uuden ajomääräyksen luonnin, jos ajomääräystä ei ole.
-- Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa sen pistevälien selaamisen ja muokkauksen.
+- Jos ajomääräys on olemassa ja kilpailun tila on `IDLE`, `AJOMÄÄRÄYS` avaa sen pistevälien selaamisen ja muokkauksen suoraan.
+- Jos kilpailun tila on `WAIT_START` tai `RUNNING`, `AJOMÄÄRÄYS` avaa ensin valinnan `MUOKKAA AJOMÄÄRÄYS` / `KORVAA AJOMÄÄRÄYS`. Oletus on `MUOKKAA AJOMÄÄRÄYS`.
+- Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen palaa päävalikkoon muuttamatta ajomääräystä.
+- `MUOKKAA AJOMÄÄRÄYS` avaa nykyisen ajomääräyksen selaamisen ja muokkauksen. `KORVAA AJOMÄÄRÄYS` aloittaa uuden ajomääräyksen luonnin kilpailutyypin valinnasta.
+- Pelkkä valintaikkunan avaaminen tai valinnan vaihtaminen ei muuta aktiivista ajomääräystä eikä kilpailun tilaa.
 - Uuden ajomääräyksen luonti on yksi jatkuva työnkulku. Kohdan 11.3 pistevälien syöttöä ei jaeta päävalikon irrallisiksi toiminnoiksi.
 - Luonnin ensimmäinen vaihe valitsee `CompetitionType`-arvon `EMIT` tai `NON_EMIT`.
 - Valittua `CompetitionType`-arvoa ei voi muuttaa ajomääräyksen luonnin tai myöhemmän muokkauksen aikana. Tyypin vaihtaminen edellyttää nykyisen luonnoksen tai ajomääräyksen korvaamista kokonaan alusta luotavalla ajomääräyksellä.
@@ -92,6 +96,7 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 
 ## 11.4 Ajomääräyksen muokkaus
 
+- `WAIT_START`- ja `RUNNING`-tiloissa muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään `KORVAA AJOMÄÄRÄYS` -valintaa.
 - Ennen kilpailua muokkaus alkaa ensimmäisestä pistevälistä.
 - Kilpailun aikana muokkaus alkaa aktiivisesta pistevälistä.
 - Yksittäinen aktiivinen tai tuleva pisteväli voidaan korjata.

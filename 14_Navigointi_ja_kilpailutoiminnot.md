@@ -18,6 +18,10 @@ Tämä sivu antaa nopean kokonaiskuvan. Normatiiviset arvot ja poikkeukset ovat 
 
 Katso [Valikko ja syöttö](11_Valikko_ja_syotto) sekä [Kilpailutyyppi](6_Kilpailutyyppi_EMIT_ja_ei_EMIT).
 
+### Ajomääräyksen avaaminen kilpailutilassa
+
+Kun päävalikon `AJOMÄÄRÄYS` avataan `WAIT_START`- tai `RUNNING`-tilassa, laite kysyy ensin `MUOKKAA AJOMÄÄRÄYS` (oletus) tai `KORVAA AJOMÄÄRÄYS`. Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen peruuttaa takaisin päävalikkoon. Muokkaus avaa nykyisen ajomääräyksen, kun taas korvaaminen aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. Valintaikkuna ei itsessään muuta käynnissä olevan kilpailun tilaa tai aktiivista ajomääräystä.
+
 ## 14.3 Pistevälin ajo
 
 - Trip ja aikaero ovat tärkeimmät arvot.
@@ -73,4 +77,5 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 |---|---|---|---|---|
 | Ajonäyttö | avaa valikko | peruu tuoreen vaihtopisteen | korjaa hyväksyttyä lähtöaikaa ennen lähtöä | lyhyt: piste; pitkä: lisämääräys/TK |
 | Valikko | selaa | palaa | avaa/hyväksyy | ei yleistoimintoa |
+| Ajomääräysvalinta (`WAIT_START`/`RUNNING`) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |
