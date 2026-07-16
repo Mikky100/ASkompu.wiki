@@ -27,12 +27,12 @@ TIME-arvo validoidaan välille 1–3599 s.
 Vältä liukulukukertymää. Yksi mahdollinen rationaalinen muoto:
 
 ```text
-idealSegmentMs = segmentDistanceMm × 3600 / speedKmh
+idealSegmentMs = segmentDistanceMm × 36 / (10 × speedKmh)
 tIdealMs = idealBeforeSegmentMs + idealSegmentMs
 deltaMs = tIdealMs − tRealMs
 ```
 
-Jos matka tallennetaan muussa fixed-point-yksikössä, kaava sovitetaan yksikköön ja jaon katkaisusääntö testataan.
+Lähtökaava on `segmentDistanceM × 3600 / speedKmh`. Kun matka tallennetaan millimetreinä ja tulos halutaan millisekunteina, sitä vastaa yllä oleva kokonaislukumuoto. Toteutuksen SHOULD jakaa ennen kertomista tai käyttää muuta ylivuodolta suojaavaa kokonaislukumenetelmää. Jos matka tallennetaan muussa fixed-point-yksikössä, kaava sovitetaan yksikköön ja jaon katkaisusääntö testataan.
 
 ## WAIT_START
 
@@ -43,6 +43,8 @@ tRealMs = nowClock − stageStartClockTime
 ```
 
 Ennen lähtöä `tRealMs` saa olla negatiivinen, jolloin aikaero on positiivinen. Menneisyyteen hyväksytty aika tuottaa myöhästymisen välittömästi.
+
+Pelkkä `HH:MM` ei yksilöi päivää. Kun ajomääräyksessä ei ole päivämäärää, käynnistys yhdistää lähtöajan nykyhetkeä lähimpään saman kellonajan esiintymään enintään 12 tuntia menneisyydessä tai tulevaisuudessa. Näin esimerkiksi kello 23:50 hyväksytty lähtö 00:05 tarkoittaa seuraavaa vuorokautta ja kello 00:10 hyväksytty lähtö 23:59 edellistä vuorokautta. Yli 12 tunnin päähän ajoitettava lähtö edellyttää myöhemmin päivämäärän tai erillisen vuorokausivalinnan.
 
 ## Takautuva uudelleenlaskenta
 

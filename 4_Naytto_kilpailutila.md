@@ -69,7 +69,7 @@ Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on 
 ## 4.4 Trip 2 ja ulkoinen tripnäyttö
 
 - Trip 2 MUST olla tarkasteltavissa vähintään yhdessä pääkompun näkymässä ilman kilpailutilan muuttamista.
-- Trip 1 ja Trip 2 merkitään yksiselitteisesti `TRIP 1` ja `TRIP 2`.
+- Trip 1 ja Trip 2 merkitään yksiselitteisesti. Kun `showWidgetLabels=false`, merkintä MAY olla pelkkä pysyvä kanavatunnus `1` tai `2`, jotta normaalinäkymään ei lisätä `TRIP`-otsikkoa. Kun `showWidgetLabels=true`, käytetään otsikoita `TRIP 1` ja `TRIP 2`.
 - Trip 2:n näyttäminen ei saa syrjäyttää ajonäkymän kriittisiä tietoja. Samanaikainen näyttäminen pääajonäkymässä ei ole ensimmäisen vaiheen vaatimus.
 - Pääkompun Trip 1- ja Trip 2 -näkymät käyttävät pääkompun omaa `TripDisplayMode`-asetusta.
 - Ulkoisen näytön tarkkuus `ONE_METER` tai `TEN_METERS` on ulkoisen laitteen paikallinen asetus. Se MUST NOT seurata tai muuttaa pääkompun triptarkkuutta.

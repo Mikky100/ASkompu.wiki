@@ -38,6 +38,8 @@ Laitteessa on oletuksena enintään yksi nykyinen ajomääräys. Sitä ei tallen
 ```
 RouteOrderStore.load() -> optional<RouteOrder>
 RouteOrderStore.replace(validatedRouteOrder)
+RouteOrderStore.activity() -> INACTIVE | ACTIVE | COMPLETED
+RouteOrderStore.markCompleted()
 RouteOrderStore.clear()
 ```
 
@@ -46,6 +48,11 @@ RouteOrderStore.clear()
 - `replace()` MUST olla loogisesti atominen: sähkökatko tai epäonnistunut kirjoitus ei saa jättää puolikasta ajomääräystä nykyiseksi.
 - Ajomääräyksen tallennus erotetaan hitaasti muuttuvista `PersistentSettings`-asetuksista. Toteutus MAY käyttää ajomääräykselle muuttuvan kokoista tallennustapaa.
 - Ajomääräyksen korvaaminen ei kasvata pysyvää muistinkäyttöä jokaisella muokkauksella.
+- Onnistunut `replace()` merkitsee uuden tai korvaavan ajomääräyksen `ACTIVE`-tilaan vasta, kun kokonainen validoitu ajomääräys on tallennettu.
+- Maali merkitsee nykyisen ajomääräyksen `COMPLETED`-tilaan. `COMPLETED`-ajomääräystä ei käynnistetä laitteen uudelleenkäynnistyksessä.
+- Aktiivisuustieto sidotaan ajomääräyksen tallennussukupolveen tai muuhun yksilöivään versioon. Epäonnistunut korvaus ei saa tehdä vanhasta tai puoliksi tallennetusta ajomääräyksestä aktiivista.
+- Aktiivisuustieto on ajomääräyksen elinkaarimetatietoa, ei jatkuvasti muuttuva runtime-snapshot. Sitä ei kirjoiteta jokaisella pulssilla tai tickillä.
+- Ennen aktiivisuustiedon käyttöönottoa tallennettu ajomääräys tulkitaan turvallisesti `INACTIVE`-tilaan, ellei sen aktiivisuutta voida osoittaa.
 
 ## Tuleva tuonti ulkoisesta sovelluksesta
 
