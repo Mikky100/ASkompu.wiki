@@ -20,29 +20,34 @@ Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3
 | Ylös | 2 | punainen | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
 | Alas | 3 | oranssi | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
 | Oikea | 10 | keltainen | ulkoinen painike GPIO:n ja painikkeiden yhteisen GND:n välillä |
-| Painikkeiden GND | GND | sininen | kaikkien neljän ulkoisen nuolipainikkeen yhteinen maa |
-| Trip 1 -nollaus | 14 | piirilevyn sisäinen | LilyGOn oma painike, aktiivinen LOW |
+| Trip 2 -nollaus | 11 | porttikohtainen | ulkoinen painike GPIO:n ja yhteisen GND:n välillä |
+| AT | 12 | porttikohtainen | ulkoinen painike GPIO:n ja yhteisen GND:n välillä |
+| Peruutussignaali | 13 | porttikohtainen | jatkuva aktiivinen LOW -tasotulo |
+| Vaihtopiste | 14 | piirilevyn sisäinen | LilyGOn oma painike, aktiivinen LOW |
+| Painikkeiden GND | GND | sininen | ulkoisten painikkeiden yhteinen maa |
 | Nopeus- ja matkapulssi | 16 | musta | ESP32-C3:n GPIO2 |
 | Pulssigeneraattorin GND | GND | valkoinen | ESP32-C3:n GND |
 
-Ulkoiset nuolipainikkeet ja Trip 1 -nollaus luetaan aktiivisena LOW-tasona sisäisellä pull-up-vastuksella. ESP32-C3-pulssigeneraattorin lähtö on 3,3 V logiikkaa. LilyGOlla ja ESP32-C3:lla MUST olla yhteinen GND. Jos molemmat kortit saavat virran omista USB-liitännöistään, niiden 5 V -pinnejä MUST NOT yhdistää.
+Kaikki painikkeet luetaan aktiivisena LOW-tasona sisäisellä pull-up-vastuksella. GPIO13 on jatkuva tasotulo: LOW tarkoittaa peruutusta ja HIGH ajoa eteenpäin. LilyGO-testiprofiili hyväksyy uuden suunnan, kun taso on pysynyt samana 20 ms; vakaa suunta luetaan ennen pulssierän käsittelyä. ESP32-C3-pulssigeneraattorin lähtö on 3,3 V logiikkaa. LilyGOlla ja ESP32-C3:lla MUST olla yhteinen GND. Jos molemmat kortit saavat virran omista USB-liitännöistään, niiden 5 V -pinnejä MUST NOT yhdistää.
+
+Trip 1 -nollaus ja jalkanollaus säilyvät core-toimintoina, mutta niillä ei ole fyysistä GPIO-syötettä tässä LilyGO-testiprofiilissa. GPIO14 MUST NOT muodostaa Trip 1 -nollausta.
 
 Tämä kartta on ensimmäisen demon ja nykyisen testilaudan porttikohtainen totuus. Se ei muuta core-rajapintaa eikä lukitse lopullisen kilpailulaitteen GPIO-valintoja.
 
-## Pakolliset fyysiset syötteet
+## Pakolliset fyysiset syötteet lopullisessa laitteessa
 
 | Toiminto | Alustava GPIO | Käyttäytyminen |
 |---|---:|---|
-| Vasen | 1 | takaisin/peruuta; pitkä painallus keskeyttää nykyisen toiminnon |
-| Ylös | 2 | edellinen tai arvon kasvatus |
-| Alas | 3 | seuraava tai arvon pienennys |
-| Oikea | 10 | avaa, jatkaa tai hyväksyy |
-| Vaihtopiste | 11 | lyhyt vapautus tekee vaihtopisteen; pitkä painallus avaa lisämääräys/TK-valinnan |
-| AT | 12 | vapautus tallentaa AT-tapahtuman |
-| Peruutussignaali | 13 | aktiivisena matkapulssi vähentää matkaa |
-| Trip 1 -nollaus | 14 | nollaa Trip 1:n ilman vahvistusta |
+| Vasen | porttikohtainen | takaisin/peruuta; pitkä painallus keskeyttää nykyisen toiminnon |
+| Ylös | porttikohtainen | edellinen tai arvon kasvatus |
+| Alas | porttikohtainen | seuraava tai arvon pienennys |
+| Oikea | porttikohtainen | avaa, jatkaa tai hyväksyy |
+| Vaihtopiste | porttikohtainen | lyhyt vapautus tekee vaihtopisteen; pitkä painallus avaa lisämääräys/TK-valinnan |
+| AT | porttikohtainen | vapautus tallentaa AT-tapahtuman |
+| Peruutussignaali | porttikohtainen | aktiivisena matkapulssi vähentää matkaa |
+| Trip 1 -nollaus | porttikohtainen | nollaa Trip 1:n ilman vahvistusta |
 | Trip 2 -nollaus | porttikohtainen | nollaa vain Trip 2:n ilman vahvistusta |
-| Matkapulssi | 16 | nopeus- ja matkapulssi |
+| Matkapulssi | porttikohtainen | nopeus- ja matkapulssi |
 | Jalkanollaus | porttikohtainen | rinnakkainen Trip 1 -nollaus |
 
 Erillistä TK-nappia ei tässä määrittelyssä ole. TK avataan vaihtopistenapin pitkällä painalluksella.
