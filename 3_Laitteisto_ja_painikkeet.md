@@ -10,6 +10,16 @@
 
 Core-logiikka ei saa riippua näytön resoluutiosta tai ohjainpiiristä. Näyttöportti toteuttaa [DisplayModelin](Codex_04_ViewModel_ja_UI) valitulle laitteelle.
 
+## ESP32S3_SPI480x320-kortin pinout
+
+Erillisen 4,0 tuuman SPI-näytön prototyypissä käytettävä N16R8-kortti on 44-nastainen `YD-ESP32-S3`, jonka nastajärjestys vastaa `ESP32-S3-DevKitC-1`-korttia. Alla oleva alkuperäinen pinout-kuva näyttää myös helposti huomaamatta jäävät nastat: vasemman yläreunan kaksi `3V3`-nastaa sekä oikean alareunan järjestyksen `GPIO21`, `GPIO20`, `GPIO19`, `GND`, `GND`.
+
+![YD-ESP32-S3 / ESP32-S3-DevKitC-1 clone pinout](images/YD-ESP32-S3-DevKitC-1-clone-pinout.jpg)
+
+Kuvan lähde: [rtek1000/YD-ESP32-23](https://github.com/rtek1000/YD-ESP32-23/blob/main/yd-esp32-s3-devkitc-1-clone-pinout.jpg), alkuperäinen pinout-grafiikka VCC-GND Studio / Renzo Mischianti, `CC BY-NC-ND`.
+
+N16R8-version Octal-PSRAM käyttää GPIO-nastoja 35–37, joten niitä ei saa käyttää ASkompun ulkoisiin liitäntöihin. Kuvan vaihtoehtoisia toimintonimiä ei pidä tulkita ASkompun johdotukseksi; portin varsinainen GPIO-kartta määritetään korttikohtaisessa konfiguraatiossa.
+
 ## Vahvistettu LilyGO-testiprototyyppi
 
 Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3`, jonka näyttö on 320×170 pikseliä vaakasuunnassa. Seuraava johdotus on fyysisestä testilaudasta vahvistettu prototyyppikartta:
