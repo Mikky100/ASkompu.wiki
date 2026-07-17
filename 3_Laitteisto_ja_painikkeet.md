@@ -20,6 +20,37 @@ Kuvan lähde: [rtek1000/YD-ESP32-23](https://github.com/rtek1000/YD-ESP32-23/blo
 
 N16R8-version Octal-PSRAM käyttää GPIO-nastoja 35–37, joten niitä ei saa käyttää ASkompun ulkoisiin liitäntöihin. Kuvan vaihtoehtoisia toimintonimiä ei pidä tulkita ASkompun johdotukseksi; portin varsinainen GPIO-kartta määritetään korttikohtaisessa konfiguraatiossa.
 
+### Vahvistettu ESP32-S3 N16R8 + ILI9488 -prototyyppi
+
+PlatformIO-profiili `esp32s3-ili9488-main` käyttää 16 Mt QD-flashia, 8 Mt OPI-PSRAMia ja 480×320-vaakanäkymää. Näyttö on kytketty seuraavasti:
+
+| ILI9488-signaali | GPIO / syöttö |
+|---|---:|
+| LED | GPIO9, aktiivinen HIGH |
+| SCK | GPIO10 |
+| MOSI/SDI | GPIO11 |
+| DC/RS | GPIO12 |
+| RESET | GPIO13 |
+| CS | GPIO14 |
+| VCC | ulkoinen 5 V |
+| GND | kortin kanssa yhteinen GND |
+| SDO/MISO | ei kytketä |
+
+Toiminnalliset tulot ovat:
+
+| Toiminto | GPIO |
+|---|---:|
+| Vasen / ylös / alas / oikea | 4 / 5 / 6 / 7 |
+| Vaihtopiste / AT | 15 / 16 |
+| Trip 1 / Trip 2 -nollaus | 17 / 18 |
+| Matkapulssi / peruutus | 19 / 20 |
+| Jalkanollaus | 21 |
+| Ulkoisen tripin TX / RX | 47 / 48, varattu |
+
+GPIO19 ja GPIO20 korvaavat tämän profiilin native-USB D−/D+ -toiminnot, joten native USB, USB CDC, MSC ja DFU ovat pois käytöstä. Nykyisessä fyysisessä prototyypissä ohjelmointi onnistuu BOOT-painike pohjassa vasemman USB-liitännän kautta. Ohjelmoinnin jälkeen USB irrotetaan ja kortti sekä näyttö syötetään samasta ulkoisesta 5 V- ja GND-lähteestä, koska ohjelmointikytkentä ei ole antanut näytölle luotettavaa 5 V syöttöä. GPIO9 on vain aktiivisen HIGH-taustavalosignaalin ohjaus.
+
+ILI9488 käyttää 40 MHz SPI-kelloa. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet.
+
 ## Vahvistettu LilyGO-testiprototyyppi
 
 Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3`, jonka näyttö on 320×170 pikseliä vaakasuunnassa. Seuraava johdotus on fyysisestä testilaudasta vahvistettu prototyyppikartta:
@@ -73,7 +104,9 @@ Erillistä TK-nappia ei tässä määrittelyssä ole. TK avataan vaihtopistenapi
 
 ## Nappitapahtumat
 
-- Debounce-oletus on `35 ms`.
+- Debounce-oletus on `20 ms`.
+- Aktiivisen LOW-painikkeen molemmat reunat aikaleimataan `CHANGE`-keskeytyksessä pieneen painikekohtaiseen rengaspuskuriin. Debounce sekä lyhyen, pitkän ja toistuvan painalluksen tulkinta tehdään keskeytyksen ulkopuolella.
+- Reunapuskuri säilyttää myös kokonaan näyttösiirron aikana tapahtuneen lyhyen painalluksen.
 - Vaihtopisteen pitkän painalluksen oletusraja on `1200 ms`.
 - Lyhyt vaihtopistetapahtuma syntyy vapautuksessa. Pitkä painallus ei saa muodostaa vaihtopistettä.
 - Ylös/alas: lyhyt painallus tekee yhden askeleen. Pitkä painallus tekee heti yhden askeleen ja aloittaa `longPressDelayMs`-viiveen jälkeen toiston nopeudella `repeatRateHz`.

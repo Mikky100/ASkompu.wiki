@@ -10,7 +10,9 @@
 | Vasen | palaa | edellinen kenttä tai hylkää |
 | Pitkä vasen | keskeytä toiminto ja palaa ajonäyttöön | sama, tarvittaessa vahvistuksella |
 
-Ajonäytössä ylös avaa päävalikon viimeisestä ja alas ensimmäisestä kohdasta. Päävalikko kiertää. Erillistä Menu-, OK- tai Takaisin-painiketta ei ole.
+Ajonäytössä ylös avaa päävalikon viimeisestä ja alas ensimmäisestä kohdasta. Päävalikko kiertää. Erillistä Menu-, OK- tai Takaisin-painiketta ei ole. Näytöllä on kolme valikkoriviä kerrallaan; vieritys pitää valitun kohdan näkyvissä.
+
+Numerosyötössä aktiivinen kenttä merkitään samanvärisillä hakasuluilla. Kellonajan esityksiä ovat esimerkiksi `[07]:05` ja `07:[05]`. Ajomääräyksen numero- ja valintanäkymät käyttävät näytön vapaata tilaa mahdollisimman suureen tekstiin.
 
 ## 11.2 Päävalikko
 

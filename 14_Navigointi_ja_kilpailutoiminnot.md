@@ -70,6 +70,7 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 3. Jakson pisteet ja kokonaispisteet tallennetaan.
 4. Uutta lähtöaikaa ei ehdoteta.
 5. Maalituloksessa näytetään `MAALI`, vaihtopisteen jäädytetty kellonaika `HH:MM:SS` ja kokonaispisteet `YHTEENSÄ n`.
+6. Vasen tai oikea kuittaa maalituloksen ja palauttaa normaalin perusnäkymän. Tallennetut tulokset ja tapahtumat säilyvät katseltavina.
 
 ## 14.8 Painikkeet yhdellä silmäyksellä
 
@@ -79,3 +80,4 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 | Valikko | selaa | palaa | avaa/hyväksyy | ei yleistoimintoa |
 | Ajomääräysvalinta (`WAIT_START`/`RUNNING`) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |
+| Maalituloksen kuittaus | ei toimintoa | palaa perusnäkymään | palaa perusnäkymään | ei toimintoa |

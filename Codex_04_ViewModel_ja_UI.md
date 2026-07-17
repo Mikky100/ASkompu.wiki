@@ -102,6 +102,7 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 - `clock.value` on maalin vaihtopistepainalluksen kellonaika ja pysyy jäädytettynä.
 - Näyttö sisältää otsikon `MAALI`, kellonajan `HH:MM:SS` ja saturoivan kokonaispistemäärän `YHTEENSÄ n`.
 - Maalinäkymä ei näytä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä.
+- `LEFT PRESS` tai `RIGHT PRESS` kuittaa näkymän perusnäkymään muuttamatta tallennettuja `StageResult`- tai `EventRecord`-arvoja.
 
 ## RESULT_VIEW
 
@@ -113,7 +114,9 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 ## Renderöinnin käytännöt
 
 - Käytä tasalevyisiä numeroita tai merkkikohtaista sijoittelua.
-- Päivitä vain muuttuneet glyphit/alueet, jos portti hyötyy siitä.
+- ILI9488-portti renderöi PSRAM-spriteen mutta siirtää vain muuttuneet rajatut alueet. Perusnäkymän kello, trip ja kilpailualue ovat erillisiä siirtoalueita; muuttumattoman valikon valinta siirtää vain vasemman korostuspalkin.
+- Staattista näkymää ei renderöidä määräajoin. Koko sprite siirretään näkymän tai tekstivärin vaihtuessa.
+- 480×320 ILI9488 -profiilin SPI-kello on 40 MHz.
 - Täysi laskentatarkkuus säilyy corella; renderöinti ei saa muuttaa runtime-arvoa.
 - Kirkkaus- ja päivä/yöasetukset ovat porttikohtaisia, kunnes ne lisätään toiminnalliseen määrittelyyn.
 - `textColor` korvaa oletusprofiilin valkoisen tekstin valitulla värillä.

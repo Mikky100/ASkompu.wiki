@@ -17,7 +17,7 @@ clockTime: ClockTime
 monotonicTime: MonotonicTime
 ```
 
-Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semanttiset tapahtumat.
+Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semanttiset tapahtumat. ESP32-portissa jokaisen aktiivisen LOW-painikkeen `CHANGE`-keskeytys tallentaa fyysisen reunan ja monotonisen aikaleiman painikekohtaiseen rengaspuskuriin. `20 ms` debounce ja semanttinen tulkinta suoritetaan keskeytyksen ulkopuolella. Näin näyttösiirron aikana kokonaan tapahtunut lyhyt painallus ei katoa.
 
 ### Erityissäännöt
 

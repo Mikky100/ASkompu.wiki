@@ -31,16 +31,16 @@ Tämä sivu on kaikkien näyttöformaattien, ajonäkymien ja näyttöparametrien
 
 ### Pistevälit
 
-Nykyinen ja seuraava pisteväli näytetään allekkain saman widgetin sisällä.
+Nykyinen pisteväli näytetään kilpailualueen vasemmassa laidassa, aikaero keskellä ja seuraava pisteväli oikeassa laidassa.
 
 ```text
-5-6  42
-6-7  3:40
+5-6       +7       6-7
+ 42                3:40
 ```
 
-- Nykyinen on ylempänä ja suuremmalla fontilla.
-- Seuraava on alempana ja pienemmällä fontilla.
-- Nykyinen käyttää noin 62–67 % widgetin korkeudesta.
+- Aikaero on alueen suurin ja ensisijainen arvo.
+- Nykyisen ja seuraavan pistevälin tunnisteet ovat noin 30 % aiempaa pienempiä ja niiden aika- tai nopeusarvot noin 20–25 % pienempiä kuin ensimmäisessä 480×320-layoutissa.
+- Pistevälin tunniste on sen aika- tai nopeusarvon yläpuolella.
 - Näytetään vain pistevälille asetettu suure: `SPEED` ilman desimaaleja tai `TIME` muodossa `M:SS`.
 - Tyyppiä, yksikköä tai selitettä ei näytetä. Kaksoispiste erottaa ajan nopeudesta.
 - Nykyinen rivi MAY saada sijaintiin tai muotoon perustuvan korostuksen, esimerkiksi vasemman reunaviivan.
@@ -69,6 +69,7 @@ Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on 
 ## 4.4 Trip 2 ja ulkoinen tripnäyttö
 
 - Trip 2 MUST olla tarkasteltavissa vähintään yhdessä pääkompun näkymässä ilman kilpailutilan muuttamista.
+- Nykyisessä perusnäkymässä Trip 2 on piilotettu. Sen laskenta, erillinen nollaus, valikkotoiminto ja diagnostiikkatieto säilyvät.
 - Trip 1 ja Trip 2 merkitään yksiselitteisesti. Kun `showWidgetLabels=false`, merkintä MAY olla pelkkä pysyvä kanavatunnus `1` tai `2`, jotta normaalinäkymään ei lisätä `TRIP`-otsikkoa. Kun `showWidgetLabels=true`, käytetään otsikoita `TRIP 1` ja `TRIP 2`.
 - Trip 2:n näyttäminen ei saa syrjäyttää ajonäkymän kriittisiä tietoja. Samanaikainen näyttäminen pääajonäkymässä ei ole ensimmäisen vaiheen vaatimus.
 - Pääkompun Trip 1- ja Trip 2 -näkymät käyttävät pääkompun omaa `TripDisplayMode`-asetusta.
@@ -105,14 +106,18 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - AT näyttää painallushetken `HH:MM:SS` aikaeron paikalla. AT ei jäädytä muuta ajonäyttöä tai laskentaa.
 - AT-näyttö päättyy sivun [Tilat ja jakson kulku](5_Tilat_ja_jakson_kulku) mukaisella näyttömatkalla.
 - Maalissa aikaero ja vaihtopistepainalluksen kellonaika jäädytetään kuten JAT:ssa. Maalituloksessa näytetään selkeästi `MAALI`, jäädytetty kellonaika muodossa `HH:MM:SS` ja kokonaispisteet muodossa `YHTEENSÄ n`.
+- Maalituloksesta vasen tai oikea palaa kilpailun päättävään normaaliin perusnäkymään. Jakso- ja kokonaispisteet sekä tapahtumat säilyvät tulosvalikossa.
 - `WAIT_START`-tilan ajonäkymässä ei näytetä erillistä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä; lähtöä edeltävä aikaero ja muu ajonäyttö riittävät ilmaisemaan tilan.
 
 ## 4.7 Valikko- ja muokkausnäkymät
 
 - Erillistä Menu-, OK- tai Takaisin-painiketta ei ole.
 - Ylös/alas avaavat valikon ajonäytöstä, oikea avaa tai hyväksyy ja vasen palaa tai hylkää.
+- Valikossa näytetään kolme suurta riviä kerrallaan. Valittu rivi osoitetaan vasemman reunan korostuspalkilla.
 - Muokkausnäkymä saa käyttää koko näyttöä.
-- Kontekstiohjeita, kuten `← hylkää` ja `→ hyväksy`, MAY näyttää muokkausnäkymän alareunassa.
+- Kellonajan aktiivinen tunti- tai minuuttikenttä näytetään samanvärisissä hakasuluissa, esimerkiksi `[12]:30` tai `12:[30]`.
+- Ajomääräyksen syöttö käyttää 480×320-näytöllä suurennettua otsikkoa, arvoa ja alaohjetta.
+- Kontekstiohjeet piirretään käyttäjän valitsemalla normaalilla tekstivärillä näytön alareunaan varattuun noin 10 % alueeseen.
 
 ### Jaksojen pisteet
 
@@ -120,7 +125,15 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Alempi kokonaisrivi näytetään muodossa `YHTEENSÄ p`.
 - Jakson pistemäärä ja kokonaispistemäärä piirretään samalla tekstikoolla.
 
-## 4.8 Parametrit
+## 4.8 Näytön päivitys
+
+- Käyttöliittymätapahtuma pyytää välitöntä päivitystä eikä odota määräaikaispäivitystä.
+- Staattista näkymää ei siirretä SPI-väylälle uudelleen ilman sisältömuutosta.
+- Perusnäkymän kello, trip ja kilpailualue voidaan siirtää erillisinä rajattuina alueina.
+- Kun valikon sisältö ja vieritysikkuna eivät muutu, ylös/alas siirtää vain kapean valintapalkin alueen.
+- Koko ruutu siirretään näkymän vaihtuessa tai tekstivärin muuttuessa.
+
+## 4.9 Parametrit
 
 | Parametri | Oletus | Sallitut arvot |
 |---|---:|---|
