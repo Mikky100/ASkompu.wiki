@@ -12,7 +12,7 @@ Core-logiikka ei saa riippua näytön resoluutiosta tai ohjainpiiristä. Näytt�
 
 ## ESP32S3_SPI480x320-kortin pinout
 
-Erillisen 4,0 tuuman SPI-näytön prototyypissä käytettävä N16R8-kortti on 44-nastainen `YD-ESP32-S3`, jonka nastajärjestys vastaa `ESP32-S3-DevKitC-1`-korttia. Alla oleva alkuperäinen pinout-kuva näyttää myös helposti huomaamatta jäävät nastat: vasemman yläreunan kaksi `3V3`-nastaa sekä oikean alareunan järjestyksen `GPIO21`, `GPIO20`, `GPIO19`, `GND`, `GND`.
+Erillisen 4,0 tuuman SPI-näytön prototyypissä käytettävä N16R8-kortti on 44-nastainen `YD-ESP32-S3`, jonka nastajärjestys vastaa `ESP32-S3-DevKitC-1`-korttia.
 
 ![YD-ESP32-S3 / ESP32-S3-DevKitC-1 clone pinout](images/YD-ESP32-S3-DevKitC-1-clone-pinout.jpg)
 
