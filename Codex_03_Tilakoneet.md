@@ -50,9 +50,9 @@ ROAD_BREAK_MENU | RESULT_VIEW
 
 AT_OVERLAY ei muuta `CompetitionState`-arvoa. Trip reset käsitellään kaikissa UI-tiloissa.
 
-## Ajomääräyksen avaaminen aktiivisessa kilpailutilassa
+## Olemassa olevan ajomääräyksen avaaminen
 
-Kun `AJOMÄÄRÄYS` valitaan päävalikosta ja `CompetitionState` on `WAIT_START` tai `RUNNING`, UI siirtyy tilaan `ORDER_ACCESS_PROMPT`:
+Kun `AJOMÄÄRÄYS` valitaan päävalikosta ja ajomääräys on olemassa, UI siirtyy aina tilaan `ORDER_ACCESS_PROMPT`, myös kun `CompetitionState` on `IDLE`:
 
 ```text
 MAIN_MENU

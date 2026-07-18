@@ -117,6 +117,7 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Muokkausnäkymä saa käyttää koko näyttöä.
 - Kellonajan aktiivinen tunti- tai minuuttikenttä näytetään samanvärisissä hakasuluissa, esimerkiksi `[12]:30` tai `12:[30]`.
 - Ajomääräyksen syöttö käyttää 480×320-näytöllä suurennettua otsikkoa, arvoa ja alaohjetta.
+- Näkymien toimintaohje piirretään aina aivan alareunaan samalla profiilikohtaisella ohjefontilla. Vaiheen vaihtuessa myös otsikkoalue päivitetään; ajan syöttövaiheen otsikko ei saa jäädä edellisen valinnan otsikoksi.
 - Kontekstiohjeet piirretään käyttäjän valitsemalla normaalilla tekstivärillä näytön alareunaan varattuun noin 10 % alueeseen.
 
 ### Jaksojen pisteet

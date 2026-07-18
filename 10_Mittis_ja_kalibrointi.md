@@ -4,6 +4,8 @@
 
 Mittis eli mittarintarkastusmatka määritellään ajomääräyksessä metreinä. Se syötetään pistevälien yhteydessä `MITTIS`-tyyppinä.
 
+MITTIS-pistevälin alussa Trip 1 nollataan. Näytöllä Trip 1 pidetään nollassa 10 sekuntia, mutta sisäinen Trip 1:n ja kilpailumatkan laskenta jatkuu heti nollasta. Pitoajan jälkeen näytetään sillä välin kertynyt nykyinen Trip 1 -arvo.
+
 - `D_meas`: kalibroidulla nykyarvolla mitattu matka mittiksen aikana
 - `D_ref`: ajomääräyksen ilmoittama todellinen matka.
 

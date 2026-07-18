@@ -11,16 +11,16 @@ Tämä sivu antaa nopean kokonaiskuvan. Normatiiviset arvot ja poikkeukset ovat 
 
 ## 14.2 Ajomääräyksen valmistelu
 
-1. Uuden ajomääräyksen alussa valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valintaa ei voi muuttaa aloittamatta ajomääräystä alusta.
+1. Uuden ajomääräyksen alussa valitaan käyttöliittymässä `EI EMIT` (oletus) tai `EMIT`. `EI EMIT` vastaa teknistä arvoa `CompetitionType::NON_EMIT`. Valintaa ei voi muuttaa aloittamatta ajomääräystä alusta.
 2. Syötetään pistevälit järjestyksessä TIME-, SPEED- tai MITTIS-määräyksinä. MITTIS sisältää saman pistevälin referenssimatkan ja ajoajan. Pistekohtaiset `JatType`-valinnat säilyttävät datamallissa määritetyn merkityksensä.
 3. Merkitään JAT:t, mittikset ja maali.
 4. Validoidaan, ettei nolla-arvoja ole ja että maali on määritelty.
 
 Katso [Valikko ja syöttö](11_Valikko_ja_syotto) sekä [Kilpailutyyppi](6_Kilpailutyyppi_EMIT_ja_ei_EMIT).
 
-### Ajomääräyksen avaaminen kilpailutilassa
+### Olemassa olevan ajomääräyksen avaaminen
 
-Kun päävalikon `AJOMÄÄRÄYS` avataan `WAIT_START`- tai `RUNNING`-tilassa, laite kysyy ensin `MUOKKAA AJOMÄÄRÄYS` (oletus) tai `KORVAA AJOMÄÄRÄYS`. Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen peruuttaa takaisin päävalikkoon. Muokkaus avaa nykyisen ajomääräyksen, kun taas korvaaminen aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. Valintaikkuna ei itsessään muuta käynnissä olevan kilpailun tilaa tai aktiivista ajomääräystä.
+Kun päävalikon `AJOMÄÄRÄYS` avataan ja ajomääräys on olemassa, laite kysyy aina ensin `MUOKKAA AJOMÄÄRÄYS` (oletus) tai `KORVAA AJOMÄÄRÄYS`, myös `IDLE`-tilassa. Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen peruuttaa takaisin päävalikkoon. Muokkaus avaa nykyisen ajomääräyksen, kun taas korvaaminen aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. Valintaikkuna ei itsessään muuta kilpailun tilaa tai aktiivista ajomääräystä.
 
 ## 14.3 Pistevälin ajo
 
@@ -78,6 +78,6 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 |---|---|---|---|---|
 | Ajonäyttö | avaa valikko | peruu tuoreen vaihtopisteen | korjaa hyväksyttyä lähtöaikaa ennen lähtöä | lyhyt: piste; pitkä: lisämääräys/TK |
 | Valikko | selaa | palaa | avaa/hyväksyy | ei yleistoimintoa |
-| Ajomääräysvalinta (`WAIT_START`/`RUNNING`) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
+| Ajomääräysvalinta (aina olemassa olevalle ajomääräykselle) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |
 | Maalituloksen kuittaus | ei toimintoa | palaa perusnäkymään | palaa perusnäkymään | ei toimintoa |

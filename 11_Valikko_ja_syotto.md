@@ -46,20 +46,19 @@ Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edi
 - Laitteessa on normaalisti joko ei ajomääräystä tai yksi nykyinen ajomääräys.
 - Ajomääräyksistä ei ylläpidetä oletuksena arkistoa eikä käyttäjä valitse useasta ajomääräyksestä aktiivista.
 - Päävalikon `AJOMÄÄRÄYS` avaa yhtenäisen uuden ajomääräyksen luonnin, jos ajomääräystä ei ole.
-- Jos ajomääräys on olemassa ja kilpailun tila on `IDLE`, `AJOMÄÄRÄYS` avaa sen pistevälien selaamisen ja muokkauksen suoraan.
-- Jos kilpailun tila on `WAIT_START` tai `RUNNING`, `AJOMÄÄRÄYS` avaa ensin valinnan `MUOKKAA AJOMÄÄRÄYS` / `KORVAA AJOMÄÄRÄYS`. Oletus on `MUOKKAA AJOMÄÄRÄYS`.
+- Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa aina ensin valinnan `MUOKKAA AJOMÄÄRÄYS` / `KORVAA AJOMÄÄRÄYS`, myös kilpailun `IDLE`-tilassa. Oletus on `MUOKKAA AJOMÄÄRÄYS`.
 - Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen palaa päävalikkoon muuttamatta ajomääräystä.
 - `MUOKKAA AJOMÄÄRÄYS` avaa nykyisen ajomääräyksen selaamisen ja muokkauksen. `KORVAA AJOMÄÄRÄYS` aloittaa uuden ajomääräyksen luonnin kilpailutyypin valinnasta.
 - Pelkkä valintaikkunan avaaminen tai valinnan vaihtaminen ei muuta aktiivista ajomääräystä eikä kilpailun tilaa.
 - Uuden ajomääräyksen luonti on yksi jatkuva työnkulku. Kohdan 11.3 pistevälien syöttöä ei jaeta päävalikon irrallisiksi toiminnoiksi.
-- Luonnin ensimmäinen vaihe valitsee `CompetitionType`-arvon `EMIT` tai `NON_EMIT`.
+- Luonnin ensimmäinen vaihe näyttää vaihtoehdot `EI EMIT` (oletus) ja `EMIT`. Teknisen datamallin arvot säilyvät `CompetitionType::NON_EMIT` ja `CompetitionType::EMIT`.
 - Valittua `CompetitionType`-arvoa ei voi muuttaa ajomääräyksen luonnin tai myöhemmän muokkauksen aikana. Tyypin vaihtaminen edellyttää nykyisen luonnoksen tai ajomääräyksen korvaamista kokonaan alusta luotavalla ajomääräyksellä.
 - `JatType` säilyttää nykyisessä datamallissa määritetyn merkityksensä eikä tarkoita `EMIT` / `NON_EMIT` -valintaa.
 
 
 ## 11.3 Pistevälien syöttö
 
-Ennen ensimmäisen pistevälin syöttöä valitaan `CompetitionType`: `EMIT` tai `NON_EMIT`. Valinta lukitaan koko ajomääräykseen. Sen jälkeen syötetään kilpailun lähtöaika `HH:MM`, joka tallennetaan ajomääräykseen.
+Ennen ensimmäisen pistevälin syöttöä valitaan käyttöliittymässä `EI EMIT` (oletus) tai `EMIT`. `EI EMIT` tallennetaan arvona `CompetitionType::NON_EMIT`. Valinta lukitaan koko ajomääräykseen. Sen jälkeen syötetään kilpailun lähtöaika `HH:MM`, joka tallennetaan ajomääräykseen.
 
 Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajomääräyksestä vaihtopisteet, JAT:t, mittikset ja maalin.
 
@@ -98,7 +97,7 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 
 ## 11.4 Ajomääräyksen muokkaus
 
-- `WAIT_START`- ja `RUNNING`-tiloissa muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään `KORVAA AJOMÄÄRÄYS` -valintaa.
+- Aina kun ajomääräys on olemassa, muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään `KORVAA AJOMÄÄRÄYS` -valintaa.
 - Ennen kilpailua muokkaus alkaa ensimmäisestä pistevälistä.
 - Kilpailun aikana muokkaus alkaa aktiivisesta pistevälistä.
 - Yksittäinen aktiivinen tai tuleva pisteväli voidaan korjata.
@@ -144,7 +143,7 @@ Trip-valikon vähimmäissisältö:
 
 ## 11.8 Pisteet ja tapahtumat
 
-- `JAKSOJEN PISTEET` selaa tallennettuja `StageResult`-arvoja järjestyksessä. Ylempi rivi on `JAKSO n  p` ja alempi saman kokoisena `YHTEENSÄ p`; sanaa `DELTA` ei näytetä.
-- `KOKONAISPISTEET` näyttää kaikkien tallennettujen jaksojen saturoivan summan.
+- `JAKSOJEN PISTEET` selaa kaikki tallennetut `StageResult`-arvot järjestyksessä, myös maaliin päättyvän viimeisen jakson. Ylempi rivi on `JAKSO n  p` ja alempi saman kokoisena `YHTEENSÄ p`; sanaa `DELTA` ei näytetä.
+- Erillistä `KOKONAISPISTEET`-valikkokohtaa ei käytetä, koska kokonaispisteet näkyvät jokaisen jaksotuloksen yhteydessä.
 - `TAPAHTUMAT` selaa tapahtumia järjestyksessä ja ilmaisee perutun tapahtuman yksiselitteisesti.
 - Ylös/alas selaa ja vasen palaa tulosvalikkoon. Erillistä `TAKAISIN`-valintaa ei lisätä.
