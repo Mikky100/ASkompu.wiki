@@ -14,6 +14,10 @@ SettingsRepository.save(changedFields)
 - UI tekee yhden hallitun kirjoituksen hyväksynnässä tai valikosta poistuttaessa.
 - `textColor` tallennetaan arvona `WHITE`, `RED` tai `GREEN`; puuttuva,
   tuntematon tai vanhan skeeman arvo palautuu oletukseen `WHITE`.
+- `backlightPercent` tallennetaan 10 prosenttiyksikön askelin väliltä 10–100;
+  puuttuva tai virheellinen arvo palautuu oletukseen 100.
+- `showWidgetLabels` tallennetaan totuusarvona; puuttuva arvo palautuu oletukseen
+  `false`.
 - Pääkompu tallentaa `externalTripSource`-valinnan.
 - Ulkoinen näyttö tallentaa paikallisen `ExternalTripPrecision`-asetuksensa omaan asetusvarastoonsa; sitä ei tallenneta pääkompun asetuksiin.
 

@@ -49,7 +49,7 @@ Toiminnalliset tulot ovat:
 
 GPIO19 ja GPIO20 korvaavat tämän profiilin native-USB D−/D+ -toiminnot, joten native USB, USB CDC, MSC ja DFU ovat pois käytöstä. Nykyisessä fyysisessä prototyypissä ohjelmointi onnistuu BOOT-painike pohjassa vasemman USB-liitännän kautta. Ohjelmoinnin jälkeen USB irrotetaan ja kortti sekä näyttö syötetään samasta ulkoisesta 5 V- ja GND-lähteestä, koska ohjelmointikytkentä ei ole antanut näytölle luotettavaa 5 V syöttöä. GPIO9 on vain aktiivisen HIGH-taustavalosignaalin ohjaus.
 
-ILI9488 käyttää 40 MHz SPI-kelloa. Perus- ja kilpailunäkymän normaali enimmäispäivitysväli on 100 ms kuten LilyGO-profiilissa. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet; Trip 1:n muuttuessa siirretään vain tripin rajattu alue.
+ILI9488 käyttää 40 MHz SPI-kelloa ja näyttöinversiota värien oikeaa toistoa varten. Perus- ja kilpailunäkymän normaali enimmäispäivitysväli on 50 ms; LilyGO-profiilissa se on 100 ms. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet. Trip 1, kello, nykyinen pisteväli, aikaero, seuraava pisteväli ja debug-rivi voidaan päivittää erillisinä alueina.
 
 ## Vahvistettu LilyGO-testiprototyyppi
 
@@ -71,7 +71,7 @@ Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3
 
 Kaikki painikkeet luetaan aktiivisena LOW-tasona sisäisellä pull-up-vastuksella. GPIO13 on jatkuva tasotulo: LOW tarkoittaa peruutusta ja HIGH ajoa eteenpäin. LilyGO-testiprofiili hyväksyy uuden suunnan, kun taso on pysynyt samana 20 ms; vakaa suunta luetaan ennen pulssierän käsittelyä. ESP32-C3-pulssigeneraattorin lähtö on 3,3 V logiikkaa. LilyGOlla ja ESP32-C3:lla MUST olla yhteinen GND. Jos molemmat kortit saavat virran omista USB-liitännöistään, niiden 5 V -pinnejä MUST NOT yhdistää.
 
-Painiketulkinta käyttää 20 ms jatkuvaa debouncea ja hylkää saman fyysisen painalluksen jälkeen 150 ms sisällä syntyvän toisen vakaan painallussyklin. Suoja koskee myös vapautuksesta muodostettavaa lyhyttä vaihtopistepainallusta; pitkä painallus ja ylös/alas-toisto säilyvät erillisinä tapahtumina.
+Painiketulkinta käyttää 20 ms jatkuvaa debouncea ja hylkää saman fyysisen painalluksen jälkeen 150 ms sisällä syntyvän toisen vakaan painallussyklin. Oikean painikkeen suoja-aika on 350 ms ja sen normaali navigointitapahtuma syntyy vasta vakaan vapautuksen jälkeen. Suoja koskee myös vapautuksesta muodostettavaa lyhyttä vaihtopistepainallusta; pitkä painallus ja ylös/alas-toisto säilyvät erillisinä tapahtumina.
 
 Trip 1 -nollaus ja jalkanollaus säilyvät core-toimintoina, mutta niillä ei ole fyysistä GPIO-syötettä tässä LilyGO-testiprofiilissa. GPIO14 MUST NOT muodostaa Trip 1 -nollausta.
 

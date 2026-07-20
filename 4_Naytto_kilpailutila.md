@@ -6,7 +6,7 @@ Tämä sivu on kaikkien näyttöformaattien, ajonäkymien ja näyttöparametrien
 
 - Ajonäytön arvot ovat suuria, oikeista reunoista tai merkkipaikoista vakaita ja ilman yksiköitä.
 - Normaalitilassa ei näytetä otsikoita `TRIP`, `AIKAERO`, `KELLO` tai `PISTEVÄLIT`.
-- `showWidgetLabels=true` näyttää samat otsikot himmeinä ilman yksiköitä. Selitteet eivät saa muuttaa numeroiden paikkaa tai kokoa.
+- `showWidgetLabels=true` näyttää käytössä olevat tunnisteet ilman yksiköitä. Selitteet eivät saa muuttaa numeroiden paikkaa tai kokoa. Nykyisessä perusnäkymässä selite on Trip 1:n kanavatunnus `1`.
 - Arvot käyttävät tasalevyisiä numeroita.
 - Näyttö ei käytä jatkuvia animaatioita. Wikin erikseen määräämä vilkutus on poikkeus.
 - Aikaeron, tripin, kellon sekä nykyisen ja seuraavan pistevälin paikat pysyvät profiilin sisällä samoina.
@@ -44,6 +44,7 @@ Nykyinen pisteväli näytetään kilpailualueen vasemmassa laidassa, aikaero kes
 - Näytetään vain pistevälille asetettu suure: `SPEED` ilman desimaaleja tai `TIME` muodossa `M:SS`.
 - Tyyppiä, yksikköä tai selitettä ei näytetä. Kaksoispiste erottaa ajan nopeudesta.
 - Nykyinen rivi MAY saada sijaintiin tai muotoon perustuvan korostuksen, esimerkiksi vasemman reunaviivan.
+- Pistevälin päätepisteen ollessa JAT tunnisteen yläpuolella näytetään `JAT` sekä nykyiselle että seuraavalle pistevälille.
 
 ## 4.3 Tripin näyttötarkkuus
 
@@ -70,7 +71,7 @@ Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on 
 
 - Trip 2 MUST olla tarkasteltavissa vähintään yhdessä pääkompun näkymässä ilman kilpailutilan muuttamista.
 - Nykyisessä perusnäkymässä Trip 2 on piilotettu. Sen laskenta, erillinen nollaus, valikkotoiminto ja diagnostiikkatieto säilyvät.
-- Trip 1 ja Trip 2 merkitään yksiselitteisesti. Kun `showWidgetLabels=false`, merkintä MAY olla pelkkä pysyvä kanavatunnus `1` tai `2`, jotta normaalinäkymään ei lisätä `TRIP`-otsikkoa. Kun `showWidgetLabels=true`, käytetään otsikoita `TRIP 1` ja `TRIP 2`.
+- Kun `showWidgetLabels=false`, Trip 1:n kanavatunnusta ei piirretä. Kun asetus on päällä, nykyinen perusnäkymä näyttää arvon vieressä tunnisteen `1`.
 - Trip 2:n näyttäminen ei saa syrjäyttää ajonäkymän kriittisiä tietoja. Samanaikainen näyttäminen pääajonäkymässä ei ole ensimmäisen vaiheen vaatimus.
 - Pääkompun Trip 1- ja Trip 2 -näkymät käyttävät pääkompun omaa `TripDisplayMode`-asetusta.
 - Ulkoisen näytön tarkkuus `ONE_METER` tai `TEN_METERS` on ulkoisen laitteen paikallinen asetus. Se MUST NOT seurata tai muuttaa pääkompun triptarkkuutta.
@@ -118,7 +119,7 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Kellonajan aktiivinen tunti- tai minuuttikenttä näytetään samanvärisissä hakasuluissa, esimerkiksi `[12]:30` tai `12:[30]`.
 - Ajomääräyksen syöttö käyttää 480×320-näytöllä suurennettua otsikkoa, arvoa ja alaohjetta.
 - Näkymien toimintaohje piirretään aina aivan alareunaan samalla profiilikohtaisella ohjefontilla. Vaiheen vaihtuessa myös otsikkoalue päivitetään; ajan syöttövaiheen otsikko ei saa jäädä edellisen valinnan otsikoksi.
-- Kontekstiohjeet piirretään käyttäjän valitsemalla normaalilla tekstivärillä näytön alareunaan varattuun noin 10 % alueeseen.
+- Kontekstiohjeet piirretään käyttäjän valitsemalla normaalilla tekstivärillä näytön alareunaan varattuun noin 10 % alueeseen. Käyttäjän valitsemaa tekstiväriä käytetään yhtenäisesti myös otsikoihin, valikkikorostuksiin, tuloksiin ja virheilmoituksiin.
 
 ### Jaksojen pisteet
 
@@ -132,7 +133,8 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Staattista näkymää ei siirretä SPI-väylälle uudelleen ilman sisältömuutosta.
 - Perusnäkymän kello, trip ja kilpailualue voidaan siirtää erillisinä rajattuina alueina.
 - Kun valikon sisältö ja vieritysikkuna eivät muutu, ylös/alas siirtää vain kapean valintapalkin alueen.
-- Koko ruutu siirretään näkymän vaihtuessa tai tekstivärin muuttuessa.
+- Koko ruutu siirretään näkymän, tekstivärin, kirkkauden tai seliteasetuksen muuttuessa.
+- ILI9488-profiilin perus- ja kilpailunäkymän enimmäispäivitysväli on 50 ms. Kilpailualueen nykyinen pisteväli, aikaero, seuraava pisteväli ja debug-rivi päivitetään toisistaan riippumattomina alueina.
 
 ## 4.9 Parametrit
 
@@ -141,6 +143,7 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 | `displayProfile` | `INTERNAL_TRIP` | portin tukemat profiilit |
 | `textColor` | `WHITE` | `WHITE`, `RED`, `GREEN` |
 | `showWidgetLabels` | `false` | `false`, `true` |
+| `backlightPercent` | 100 | 10–100 %, 10 prosenttiyksikön askelin |
 | `timeDeltaFormat` | `SECONDS` | `SECONDS`, `MINUTES_SECONDS` |
 | `tripDisplayMode` | `METER` | `METER`, `TEN_METER`, `AUTO` |
 | `tripAutoHighKmh` | 31 | kokonaisluku km/h |

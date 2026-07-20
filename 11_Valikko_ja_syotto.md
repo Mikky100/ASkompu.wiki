@@ -28,16 +28,14 @@ Vähimmäissisältö:
 
 Näyttöasetukset:
 
-- näyttöprofiili
-- näyttöselitteet pois/päälle
-- aikaeron muoto: sekunnit / minuutit ja sekunnit
-- trip-tarkkuus: 1 m / 10 m / automaatti.
+- kirkkaus: 10–100 %, 10 prosenttiyksikön askelin
 - tekstin väri: valkoinen / punainen / vihreä.
+- näyttöselitteet pois/päälle.
 
 Tekstin värin oletus on valkoinen. Valinta vaihtaa kaikki käyttöliittymän
-elementit, jotka oletusprofiilissa piirretään valkoisina. Semanttiset
-korostusvärit, virheväri ja himmeät tai pois käytöstä olevat tekstit säilyttävät
-oman merkityksensä.
+tekstit ja korostukset yhtenäisesti valkoisiksi, punaisiksi tai vihreiksi.
+Kirkkaus, tekstin väri ja näyttöselitteet tallennetaan pysyvästi vasta oikealla
+hyväksyttäessä; vasen hylkää keskeneräisen muutoksen.
 
 Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edistyneeseen valikkoon.
 

@@ -8,6 +8,8 @@ Core tuottaa merkityksen; UI-portti muotoilee merkkijonot ja pikselit. Formaatio
 screen: DRIVE | JAT_RESULT | EDIT_START_TIME | AT_OVERLAY |
         MENU | EDIT | FINISH_RESULT
 textColor: WHITE | RED | GREEN
+backlightPercent: 10 | 20 | ... | 100
+labelsVisible: bool
 
 clock:
   value: ClockTime
@@ -86,7 +88,7 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 
 ## Selitetila
 
-`showWidgetLabels=true` lisää himmeät `TRIP`, `AIKAERO`, `KELLO/TULOAIKA` ja `PISTEVÄLIT`-otsikot. Se ei saa muuttaa arvon bounding boxia, tasausta tai fonttikokoa.
+`showWidgetLabels` ohjaa tunnisteiden piirtämistä muuttamatta arvojen bounding boxia, tasausta tai fonttikokoa. Nykyisessä perusnäkymässä `true` näyttää Trip 1:n kanavatunnisteen `1` ja `false` piilottaa sen kokonaan.
 
 ## JAT_RESULT
 
@@ -118,9 +120,8 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 - Staattista näkymää ei renderöidä määräajoin. Koko sprite siirretään näkymän tai tekstivärin vaihtuessa.
 - 480×320 ILI9488 -profiilin SPI-kello on 40 MHz.
 - Täysi laskentatarkkuus säilyy corella; renderöinti ei saa muuttaa runtime-arvoa.
-- Kirkkaus- ja päivä/yöasetukset ovat porttikohtaisia, kunnes ne lisätään toiminnalliseen määrittelyyn.
-- `textColor` korvaa oletusprofiilin valkoisen tekstin valitulla värillä.
-  Korostus-, virhe-, otsikko- ja disabled-värien semanttinen merkitys säilyy.
+- `backlightPercent` ohjaa portin PWM-taustavaloa välillä 10–100 %.
+- `textColor` määrää kaikki käyttöliittymätekstit ja korostukset yhtenäisesti.
 
 
 ## ExternalTripDisplayModel
