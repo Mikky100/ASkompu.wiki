@@ -90,6 +90,8 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 
 `showWidgetLabels` ohjaa tunnisteiden piirtämistä muuttamatta arvojen bounding boxia, tasausta tai fonttikokoa. Nykyisessä perusnäkymässä `true` näyttää Trip 1:n kanavatunnisteen `1` ja `false` piilottaa sen kokonaan.
 
+Sama asetus ohjaa alareunan kontekstiohjeita. Kun asetus on `true`, vasemman painikkeen ohje tasataan vasemmalle, ylös/alas-ohje keskelle ja oikean painikkeen ohje oikealle. Jokainen näkyvä ohje nimeää sekä painikkeen että toiminnon. Kun asetus on `false`, ohjealuetta ei piirretä ja näkymä invalidioidaan kokonaan vanhojen tekstien poistamiseksi.
+
 ## JAT_RESULT
 
 - `clock.value = arrivalClockTime`

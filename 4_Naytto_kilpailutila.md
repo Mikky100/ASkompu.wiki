@@ -109,6 +109,7 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Maalissa aikaero ja vaihtopistepainalluksen kellonaika jäädytetään kuten JAT:ssa. Maalituloksessa näytetään selkeästi `MAALI`, jäädytetty kellonaika muodossa `HH:MM:SS` ja kokonaispisteet muodossa `YHTEENSÄ n`.
 - Maalituloksesta vasen tai oikea palaa kilpailun päättävään normaaliin perusnäkymään. Jakso- ja kokonaispisteet sekä tapahtumat säilyvät tulosvalikossa.
 - `WAIT_START`-tilan ajonäkymässä ei näytetä erillistä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä; lähtöä edeltävä aikaero ja muu ajonäyttö riittävät ilmaisemaan tilan.
+- `WAIT_START`-tilassa alkava pisteväli näytetään oikeanpuoleisessa seuraavan pistevälin kentässä. JAT:n jälkeisessä odotuksessa kuljettaja näkee näin heti uuden jakson ensimmäisen pistevälin.
 
 ## 4.7 Valikko- ja muokkausnäkymät
 
@@ -118,7 +119,8 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Muokkausnäkymä saa käyttää koko näyttöä.
 - Kellonajan aktiivinen tunti- tai minuuttikenttä näytetään samanvärisissä hakasuluissa, esimerkiksi `[12]:30` tai `12:[30]`.
 - Ajomääräyksen syöttö käyttää 480×320-näytöllä suurennettua otsikkoa, arvoa ja alaohjetta.
-- Näkymien toimintaohje piirretään aina aivan alareunaan samalla profiilikohtaisella ohjefontilla. Vaiheen vaihtuessa myös otsikkoalue päivitetään; ajan syöttövaiheen otsikko ei saa jäädä edellisen valinnan otsikoksi.
+- Kun näyttöselitteet ovat päällä, näkymien toimintaohje piirretään aivan alareunaan samalla profiilikohtaisella ohjefontilla. Vasemman painikkeen ohje on vasemmalla, ylös/alas-ohje keskellä ja oikean painikkeen ohje oikealla. Ohje sisältää aina myös toiminnon eikä pelkkää painikkeen suuntaa. Vaiheen vaihtuessa myös otsikkoalue päivitetään; ajan syöttövaiheen otsikko ei saa jäädä edellisen valinnan otsikoksi.
+- Kun näyttöselitteet ovat pois, sekä tunnisteet että alareunan painikeohjeet jätetään piirtämättä. Asetuksen muutos pakottaa koko näkymän päivityksen, jotta vanhoja selitteitä ei jää ruudulle.
 - Kontekstiohjeet piirretään käyttäjän valitsemalla normaalilla tekstivärillä näytön alareunaan varattuun noin 10 % alueeseen. Käyttäjän valitsemaa tekstiväriä käytetään yhtenäisesti myös otsikoihin, valikkikorostuksiin, tuloksiin ja virheilmoituksiin.
 
 ### Jaksojen pisteet

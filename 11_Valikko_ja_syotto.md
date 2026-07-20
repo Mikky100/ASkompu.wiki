@@ -44,9 +44,9 @@ Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edi
 - Laitteessa on normaalisti joko ei ajomääräystä tai yksi nykyinen ajomääräys.
 - Ajomääräyksistä ei ylläpidetä oletuksena arkistoa eikä käyttäjä valitse useasta ajomääräyksestä aktiivista.
 - Päävalikon `AJOMÄÄRÄYS` avaa yhtenäisen uuden ajomääräyksen luonnin, jos ajomääräystä ei ole.
-- Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa aina ensin valinnan `MUOKKAA AJOMÄÄRÄYS` / `KORVAA AJOMÄÄRÄYS`, myös kilpailun `IDLE`-tilassa. Oletus on `MUOKKAA AJOMÄÄRÄYS`.
+- Jos ajomääräys on olemassa, `AJOMÄÄRÄYS` avaa aina ensin valinnan `UUSI AJOMÄÄRÄYS` / `MUOKKAA AJOMÄÄRÄYS`, myös kilpailun `IDLE`-tilassa. Oletus on `UUSI AJOMÄÄRÄYS`.
 - Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen palaa päävalikkoon muuttamatta ajomääräystä.
-- `MUOKKAA AJOMÄÄRÄYS` avaa nykyisen ajomääräyksen selaamisen ja muokkauksen. `KORVAA AJOMÄÄRÄYS` aloittaa uuden ajomääräyksen luonnin kilpailutyypin valinnasta.
+- `MUOKKAA AJOMÄÄRÄYS` avaa nykyisen ajomääräyksen selaamisen ja muokkauksen. `UUSI AJOMÄÄRÄYS` aloittaa korvaavan ajomääräyksen luonnin kilpailutyypin valinnasta.
 - Pelkkä valintaikkunan avaaminen tai valinnan vaihtaminen ei muuta aktiivista ajomääräystä eikä kilpailun tilaa.
 - Uuden ajomääräyksen luonti on yksi jatkuva työnkulku. Kohdan 11.3 pistevälien syöttöä ei jaeta päävalikon irrallisiksi toiminnoiksi.
 - Luonnin ensimmäinen vaihe näyttää vaihtoehdot `EI EMIT` (oletus) ja `EMIT`. Teknisen datamallin arvot säilyvät `CompetitionType::NON_EMIT` ja `CompetitionType::EMIT`.
@@ -64,6 +64,7 @@ Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajom
 
 - Oletus on `AIKA`.
 - Ylös/alas vaihtaa `AIKA` ↔ `NOPEUS` ↔ `MITTIS`.
+- Kun ajomääräyksessä on jo MITTIS, muiden pistevälien valinta kiertää vain `AIKA` ↔ `NOPEUS`. Olemassa olevan MITTIS-välin oma muokkaus säilyy mahdollisena.
 - Oikea siirtyy arvoon.
 
 ### Vaihe B: arvo
@@ -78,7 +79,7 @@ Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajom
 - Ylös/alas muuttaa numeroa.
 - Oikea siirtyy seuraavaan numeroon.
 - Vasen palaa edelliseen numeroon tai määräystyyppiin.
-- Pitkä ylös/alas käyttää yhtä parametroitavaa toistonopeutta.
+- Pitkä ylös/alas käyttää yhtä parametroitavaa toistonopeutta. Päävalikon `KERROIN`-muokkauksessa jokainen pitkätoistoaskel muuttaa arvoa 10 yksikköä; lyhyt painallus muuttaa yhden.
 - Nollamääräystä ei voi hyväksyä.
 
 Syöttö voi käyttää kiinteitä numeropaikkoja, mutta katselu- ja ajonäkymä jättää minuutin etunollan pois.
@@ -95,7 +96,7 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 
 ## 11.4 Ajomääräyksen muokkaus
 
-- Aina kun ajomääräys on olemassa, muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään `KORVAA AJOMÄÄRÄYS` -valintaa.
+- Aina kun ajomääräys on olemassa, muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään oletuksena valittua `UUSI AJOMÄÄRÄYS` -toimintoa.
 - Ennen kilpailua muokkaus alkaa ensimmäisestä pistevälistä.
 - Kilpailun aikana muokkaus alkaa aktiivisesta pistevälistä.
 - Yksittäinen aktiivinen tai tuleva pisteväli voidaan korjata.
