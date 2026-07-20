@@ -44,7 +44,8 @@ Nykyinen pisteväli näytetään kilpailualueen vasemmassa laidassa, aikaero kes
 - Näytetään vain pistevälille asetettu suure: `SPEED` ilman desimaaleja tai `TIME` muodossa `M:SS`.
 - Tyyppiä, yksikköä tai selitettä ei näytetä. Kaksoispiste erottaa ajan nopeudesta.
 - Nykyinen rivi MAY saada sijaintiin tai muotoon perustuvan korostuksen, esimerkiksi vasemman reunaviivan.
-- Pistevälin päätepisteen ollessa JAT tunnisteen yläpuolella näytetään `JAT` sekä nykyiselle että seuraavalle pistevälille.
+- Lähtöpiste eli piste nolla näytetään kirjaimella `L`. Maaliin päättyvän viimeisen pistevälin päätepiste näytetään kirjaimella `M`, esimerkiksi `L-1` ja `8-M`.
+- Pistevälin tunnisteen yläpuolella näytetään päätepisteen mukaan `JAT` tai `MAALI`. Tavalliselle MITTIS-pistevälille näytetään `MITTIS`. Jos MITTIS päättyy JAT:iin tai maaliin, päätepisteen selite `JAT` tai `MAALI` on ensisijainen.
 
 ## 4.3 Tripin näyttötarkkuus
 

@@ -66,6 +66,9 @@ SPEED(42), points 5..6   -> "5-6 42"
 
 Yksikköä tai tyyppitekstiä ei lisätä. Nykyinen ja seuraava ovat sama widget; nykyinen piirretään suurempana.
 
+- Pisteindeksi 0 formatoidaan `L`:ksi ja `FINISH_M`-päätepiste `M`:ksi.
+- Widgetin yläselite on `MAALI` päätepisteelle `FINISH_M`, `JAT` päätepisteelle `JAT` ja muussa tapauksessa `MITTIS`, jos pistevälin tyyppi on `MITTIS`.
+
 ### Trip
 
 - `METER`: neljä numeroa, esimerkiksi `1.234`.
