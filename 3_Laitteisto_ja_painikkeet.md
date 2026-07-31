@@ -41,15 +41,53 @@ Toiminnalliset tulot ovat:
 | Toiminto | GPIO |
 |---|---:|
 | Vasen / ylös / alas / oikea | 4 / 5 / 6 / 7 |
+| Maadoittava valo-/virtakytkin | 8 |
 | Vaihtopiste / AT | 15 / 16 |
-| Trip 1 / Trip 2 -nollaus | 17 / 18 |
-| Matkapulssi / peruutus | 19 / 20 |
-| Jalkanollaus | 21 |
+| Sisäinen trip-nollaus | 17 |
+| Ulkoiset trip-nollaukset 1 / 2 | 42 / 39 |
+| Matkapulssi / peruutus | 40 / 41 |
 | Ulkoisen tripin TX / RX | 47 / 48, varattu |
 
-GPIO19 ja GPIO20 korvaavat tämän profiilin native-USB D−/D+ -toiminnot, joten native USB, USB CDC, MSC ja DFU ovat pois käytöstä. Nykyisessä fyysisessä prototyypissä ohjelmointi onnistuu BOOT-painike pohjassa vasemman USB-liitännän kautta. Ohjelmoinnin jälkeen USB irrotetaan ja kortti sekä näyttö syötetään samasta ulkoisesta 5 V- ja GND-lähteestä, koska ohjelmointikytkentä ei ole antanut näytölle luotettavaa 5 V syöttöä. GPIO9 on vain aktiivisen HIGH-taustavalosignaalin ohjaus.
+GPIO39–42 muodostavat neljän vierekkäisen tulon ryhmän. GPIO19 ja GPIO20
+säilyvät natiivi-USB:n D−/D+-nastoina, joten vasemman USB-C-liittimen Hardware
+CDC/JTAG ja USB CDC käynnistyksessä ovat käytössä. GPIO1, GPIO2, GPIO18,
+GPIO21 ja GPIO38 jätetään tässä profiilissa vapaiksi.
+
+GPIO8:n sulkeminen GND:hen kytkee GPIO9:n PWM-ohjaamat näytön taustavalon ja
+myöhemmin lisättävät näppäimistöledit päälle. Kytkimen avaaminen sammuttaa vain
+valot; ESP32, kello, pulssilaskenta ja kilpailulogiikka jatkavat toimintaansa.
 
 ILI9488 käyttää 40 MHz SPI-kelloa ja näyttöinversiota värien oikeaa toistoa varten. Perus- ja kilpailunäkymän normaali enimmäispäivitysväli on 50 ms; LilyGO-profiilissa se on 100 ms. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet. Trip 1, kello, nykyinen pisteväli, aikaero, seuraava pisteväli ja debug-rivi voidaan päivittää erillisinä alueina.
+
+### Prototyyppilevyn oheiselektroniikka
+
+Kaikki ulkoiset tulot aktivoituvat maadoittamalla ja käyttävät auton sekä ESP:n
+yhteistä GND:tä. Levylle ei tuoda auton 12 V raakajännitettä.
+
+| Tulo | Sarjavastus | Ylösveto +3,3 V:iin | Kondensaattori tulosta GND:hen |
+|---|---:|---:|---:|
+| Valokytkin GPIO8 | 1 kΩ | 10 kΩ | 1 µF |
+| Nopeus GPIO40 | 1 kΩ | 4,7 kΩ | 330 nF |
+| Peruutus GPIO41 | 1 kΩ | 4,7 kΩ | 1 µF |
+| Ulkoinen nollaus GPIO42 | 1 kΩ | 4,7 kΩ | 10 µF |
+| Ulkoinen nollaus GPIO39 | 1 kΩ | 4,7 kΩ | 10 µF |
+
+Nopeustulo sopii sekä avoimen kollektorin transistorilähdölle että
+maadoittavalle reed-kytkimelle. Ohjelma laskee laskevan reunan ja hylkää
+kalibrointikertoimeen nähden yli 200 km/h vastaavat liian nopeat reunat.
+
+Kolmen lämpimän valkoisen näppäimistöledin anodit syötetään +5 V:sta, jokainen
+oman johdossa olevan 220 Ω etuvastuksensa kautta. Katodit yhdistetään BC547B:n
+kollektorille. Emitterin kytkentä on GND ja kanta saa GPIO9 PWM:n 1 kΩ
+vastuksen kautta. Kannan ja emitterin välissä on 100 kΩ alasveto. Käytettyjen
+BC547B-transistorien jalkajärjestys on C-B-E.
+
+Projektin `ASkompu_PCB_kytkentakaavio.svg` ja `.png` kuvaavat sovitun
+prototyyppilevyn. Ohjelmiston toiminta nykyisellä nastoituksella on testattu
+käyttäjän laitteessa, mutta itse levyä ei ole vielä rakennettu tai sähköisesti
+varmennettu.
+
+![ASkompun prototyyppilevyn tulo- ja taustavalokytkennät](images/ASkompu_PCB_kytkentakaavio.png)
 
 ## Vahvistettu LilyGO-testiprototyyppi
 
@@ -88,10 +126,10 @@ Tämä kartta on ensimmäisen demon ja nykyisen testilaudan porttikohtainen totu
 | Vaihtopiste | porttikohtainen | lyhyt vapautus tekee vaihtopisteen; pitkä painallus avaa lisämääräys/TK-valinnan |
 | AT | porttikohtainen | vapautus tallentaa AT-tapahtuman |
 | Peruutussignaali | porttikohtainen | aktiivisena matkapulssi vähentää matkaa |
-| Trip 1 -nollaus | porttikohtainen | nollaa Trip 1:n ilman vahvistusta |
-| Trip 2 -nollaus | porttikohtainen | nollaa vain Trip 2:n ilman vahvistusta |
+| Sisäinen trip-nollaus | porttikohtainen | nollaa valikossa valitun Trip 1:n tai Trip 2:n |
+| Ulkoinen trip-nollaus | porttikohtainen | nollaa valikossa valitun Trip 1:n tai Trip 2:n |
 | Matkapulssi | porttikohtainen | nopeus- ja matkapulssi |
-| Jalkanollaus | porttikohtainen | rinnakkainen Trip 1 -nollaus |
+| Toinen ulkoinen trip-nollaus | porttikohtainen | sama valittava kohde kuin ensimmäisellä ulkoisella tulolla |
 
 Erillistä TK-nappia ei tässä määrittelyssä ole. TK avataan vaihtopistenapin pitkällä painalluksella.
 
@@ -113,7 +151,9 @@ Erillistä TK-nappia ei tässä määrittelyssä ole. TK avataan vaihtopistenapi
 - Lyhyt vaihtopistetapahtuma syntyy vapautuksessa. Pitkä painallus ei saa muodostaa vaihtopistettä.
 - Ylös/alas: lyhyt painallus tekee yhden askeleen. Pitkä painallus tekee heti yhden askeleen ja aloittaa `longPressDelayMs`-viiveen jälkeen toiston nopeudella `repeatRateHz`.
 - Toistolla on vain yksi nopeustaso.
-- Trip 1- ja Trip 2 -nollaus toimivat kaikissa käyttötiloissa ilman vahvistusta.
+- Sisäinen ja ulkoiset trip-nollaukset toimivat kaikissa käyttötiloissa ilman
+  vahvistusta. Sisäinen ja ulkoiset tulot käyttävät erillisiä valittavia
+  Trip 1 / Trip 2 -kohdeasetuksia.
 
 Alustavat GPIO:t ovat porttikohtaisia oletuksia, eivät core-rajapinnan pysyviä arvoja.
 

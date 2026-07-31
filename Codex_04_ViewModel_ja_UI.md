@@ -10,6 +10,8 @@ screen: DRIVE | JAT_RESULT | EDIT_START_TIME | AT_OVERLAY |
 textColor: WHITE | RED | GREEN
 backlightPercent: 10 | 20 | ... | 100
 labelsVisible: bool
+menuFontSize: SMALL | MEDIUM | LARGE
+tripDisplayMode: TRIP_1 | TRIP_2 | BOTH
 
 clock:
   value: ClockTime
@@ -24,12 +26,9 @@ timeDelta:
 
 trip1:
   distanceFixed: int64
-  effectiveMode: METER | TEN_METER
 
 trip2:
   distanceFixed: int64
-  effectiveMode: METER | TEN_METER
-  visible: bool
 
 segments:
   current: {startPoint, endPoint, type, value}
@@ -38,6 +37,9 @@ segments:
 labelsVisible: bool
 prompt: optional<PromptModel>
 banner: optional<BannerModel>
+manualSubtractActive: bool
+timeAdjustmentEditing: bool
+editedTimeAdjustmentSeconds: int32
 ```
 
 `DisplayModel` ei sisällä pikselikoordinaatteja eikä valmiita yksikkötekstejä.
@@ -71,10 +73,9 @@ Yksikköä tai tyyppitekstiä ei lisätä. Nykyinen ja seuraava ovat sama widget
 
 ### Trip
 
-- `METER`: neljä numeroa, esimerkiksi `1.234`.
-- `TEN_METER`: arvo katkaistaan 10 metriin ja viimeinen numero piirretään nollana, esimerkiksi `1.230`.
+- Alle 10 km: metritarkkuus, esimerkiksi `1.234`.
 - Vähintään 10 km matka pakottaa nelinumeroisen 10 m -muodon, esimerkiksi `12.34`.
-- `AUTO`: hystereesi 29/31 km/h ja oletusviive 1500 ms.
+- `BOTH` jakaa trip-widgetin kahdelle saman kokoiselle arvolle.
 
 ## LayoutProfile
 
@@ -91,7 +92,9 @@ Validointi estää pakollisten widgetien haitallisen päällekkäisyyden ja arvo
 
 ## Selitetila
 
-`showWidgetLabels` ohjaa tunnisteiden piirtämistä muuttamatta arvojen bounding boxia, tasausta tai fonttikokoa. Nykyisessä perusnäkymässä `true` näyttää Trip 1:n kanavatunnisteen `1` ja `false` piilottaa sen kokonaan.
+`showWidgetLabels` ohjaa tunnisteiden piirtämistä muuttamatta arvojen bounding
+boxia, tasausta tai fonttikokoa. Trip 1:n erillistä pientä `1`-tunnistetta ei
+piirretä kummassakaan tilassa.
 
 Sama asetus ohjaa alareunan kontekstiohjeita. Kun asetus on `true`, vasemman painikkeen ohje tasataan vasemmalle, ylös/alas-ohje keskelle ja oikean painikkeen ohje oikealle. Jokainen näkyvä ohje nimeää sekä painikkeen että toiminnon. Kun asetus on `false`, ohjealuetta ei piirretä ja näkymä invalidioidaan kokonaan vanhojen tekstien poistamiseksi.
 
@@ -127,6 +130,9 @@ Sama asetus ohjaa alareunan kontekstiohjeita. Kun asetus on `true`, vasemman pai
 - Täysi laskentatarkkuus säilyy corella; renderöinti ei saa muuttaa runtime-arvoa.
 - `backlightPercent` ohjaa portin PWM-taustavaloa välillä 10–100 %.
 - `textColor` määrää kaikki käyttöliittymätekstit ja korostukset yhtenäisesti.
+- `menuFontSize` valitsee yhden kolmesta yhtenäisestä fonttikoosta kaikille
+  valikkoriveille ja näkyville selitteille.
+- ILI9488-portissa kello piirretään perusnäkymän oikeaan alakulmaan.
 
 
 ## ExternalTripDisplayModel

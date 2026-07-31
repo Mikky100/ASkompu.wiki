@@ -6,7 +6,9 @@ Tämä sivu on kaikkien näyttöformaattien, ajonäkymien ja näyttöparametrien
 
 - Ajonäytön arvot ovat suuria, oikeista reunoista tai merkkipaikoista vakaita ja ilman yksiköitä.
 - Normaalitilassa ei näytetä otsikoita `TRIP`, `AIKAERO`, `KELLO` tai `PISTEVÄLIT`.
-- `showWidgetLabels=true` näyttää käytössä olevat tunnisteet ilman yksiköitä. Selitteet eivät saa muuttaa numeroiden paikkaa tai kokoa. Nykyisessä perusnäkymässä selite on Trip 1:n kanavatunnus `1`.
+- `showWidgetLabels=true` näyttää käytössä olevat tunnisteet ja toimintaohjeet
+  ilman, että numeroiden paikka tai koko muuttuu. Trip 1:n vanhaa pientä
+  kanavatunnusta `1` ei piirretä.
 - Arvot käyttävät tasalevyisiä numeroita.
 - Näyttö ei käytä jatkuvia animaatioita. Wikin erikseen määräämä vilkutus on poikkeus.
 - Aikaeron, tripin, kellon sekä nykyisen ja seuraavan pistevälin paikat pysyvät profiilin sisällä samoina.
@@ -47,34 +49,29 @@ Nykyinen pisteväli näytetään kilpailualueen vasemmassa laidassa, aikaero kes
 - Lähtöpiste eli piste nolla näytetään kirjaimella `L`. Maaliin päättyvän viimeisen pistevälin päätepiste näytetään kirjaimella `M`, esimerkiksi `L-1` ja `8-M`.
 - Pistevälin tunnisteen yläpuolella näytetään päätepisteen mukaan `JAT` tai `MAALI`. Tavalliselle MITTIS-pistevälille näytetään `MITTIS`. Jos MITTIS päättyy JAT:iin tai maaliin, päätepisteen selite `JAT` tai `MAALI` on ensisijainen.
 
+Käynnissä olevalla jaksolla Oikea avaa aikakorjauksen seuraavan pistevälin
+alueelle. Otsikko on `AIKA+-`. Ylös/Alas muuttaa arvoa 10 sekuntia, Oikea
+hyväksyy ja Vasen peruu. Hyväksytty arvo muuttaa kumulatiivista ihanneaikaa,
+aikaeroa ja jakson lopullista pisteytystä sekä tallentuu tapahtumalokiin.
+
+SPEED-välillä Vasen kytkee manuaalisen matkan miinustuksen, jos vaihtopisteen
+kumoamisikkuna ei ole aktiivinen. Aktiivisena näytetään selvästi `MIINUSTUS`.
+Tila poistuu vaihtopisteessä tai ajonäkymästä poistuttaessa.
+
 ## 4.3 Tripin näyttötarkkuus
 
-Valikossa on kolme vaihtoehtoa:
-
-| Asetus | Koodiarvo | Käyttäytyminen |
-|---|---|---|
-| 1 m | `METER` | `1.234` |
-| 10 m | `TEN_METER` | `1.230`; viimeinen numero on kiinteä nolla |
-| Automaatti | `AUTO` | tarkkuus valitaan suodatetun nopeuden perusteella |
-
-Automaattitilan oletus:
-
-- nopeus yli `31 km/h` vähintään `tripAutoDwellMs` ajan → `TEN_METER`
-- nopeus alle `29 km/h` vähintään `tripAutoDwellMs` ajan → `METER`
-- välillä 29–31 km/h säilytetään nykyinen tila
-- `tripAutoDwellMs` oletus on `1500 ms`.
-
-Sisäinen trip säilyy aina täydellä tarkkuudella. Kymmenen metrin näyttö katkaisee arvon alaspäin; se ei pyöristä. Esimerkiksi sisäinen `1.238 km` näytetään `1.230`.
-
-Nelinumeroisessa tripissä metritarkkuus päättyy arvoon `9.999`. Kun matka on vähintään 10 km, näyttö käyttää vähintään 10 metrin muotoa, esimerkiksi `12.34`, nopeudesta riippumatta.
+Trip näytetään alle 10 km matkalla metritarkkuudella, esimerkiksi `1.234`.
+Vähintään 10 km matkalla käytetään nelinumeroista 10 metrin muotoa, esimerkiksi
+`12.34`. Sisäinen matka säilyy aina millimetreinä; näyttömuoto ei muuta sitä.
 
 ## 4.4 Trip 2 ja ulkoinen tripnäyttö
 
-- Trip 2 MUST olla tarkasteltavissa vähintään yhdessä pääkompun näkymässä ilman kilpailutilan muuttamista.
-- Nykyisessä perusnäkymässä Trip 2 on piilotettu. Sen laskenta, erillinen nollaus, valikkotoiminto ja diagnostiikkatieto säilyvät.
-- Kun `showWidgetLabels=false`, Trip 1:n kanavatunnusta ei piirretä. Kun asetus on päällä, nykyinen perusnäkymä näyttää arvon vieressä tunnisteen `1`.
-- Trip 2:n näyttäminen ei saa syrjäyttää ajonäkymän kriittisiä tietoja. Samanaikainen näyttäminen pääajonäkymässä ei ole ensimmäisen vaiheen vaatimus.
-- Pääkompun Trip 1- ja Trip 2 -näkymät käyttävät pääkompun omaa `TripDisplayMode`-asetusta.
+- `TripDisplayMode` valitsee perusnäkymään `TRIP_1` (oletus), `TRIP_2` tai
+  `BOTH`.
+- `BOTH` jakaa trip-alueen kahteen yhtä leveään osaan: Trip 1 vasemmalle ja
+  Trip 2 oikealle. Molemmat piirretään tilaan mahtuvalla mahdollisimman suurella
+  samalla fonttikoolla.
+- Tripin näyttövalinta ei muuta nollausten kohdetta eikä sisäisiä matkoja.
 - Ulkoisen näytön tarkkuus `ONE_METER` tai `TEN_METERS` on ulkoisen laitteen paikallinen asetus. Se MUST NOT seurata tai muuttaa pääkompun triptarkkuutta.
 - Ulkoisessa näytössä lähde `TRIP_1` tai `TRIP_2` sekä tarkkuus MUST ilmaista yksiselitteisesti.
 - Yhteyden vanhentuminen MUST näkyä erillisenä tilana; viimeistä arvoa ei saa esittää uutena mittauksena.
@@ -117,6 +114,9 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 - Erillistä Menu-, OK- tai Takaisin-painiketta ei ole.
 - Ylös/alas avaavat valikon ajonäytöstä, oikea avaa tai hyväksyy ja vasen palaa tai hylkää.
 - Valikossa näytetään kolme suurta riviä kerrallaan. Valittu rivi osoitetaan vasemman reunan korostuspalkilla.
+- Käyttäjä valitsee valikoille ja selitteille yhden kolmesta yhtenäisestä
+  kirjaisinkoosta: pieni, keskikokoinen tai suuri. Yksittäistä riviä ei
+  automaattisesti pienennetä muita pienemmäksi.
 - Muokkausnäkymä saa käyttää koko näyttöä.
 - Kellonajan aktiivinen tunti- tai minuuttikenttä näytetään samanvärisissä hakasuluissa, esimerkiksi `[12]:30` tai `12:[30]`.
 - Ajomääräyksen syöttö käyttää 480×320-näytöllä suurennettua otsikkoa, arvoa ja alaohjetta.
@@ -145,12 +145,12 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 |---|---:|---|
 | `displayProfile` | `INTERNAL_TRIP` | portin tukemat profiilit |
 | `textColor` | `WHITE` | `WHITE`, `RED`, `GREEN` |
-| `showWidgetLabels` | `false` | `false`, `true` |
-| `backlightPercent` | 100 | 10–100 %, 10 prosenttiyksikön askelin |
+| `showWidgetLabels` | `true` | `false`, `true` |
+| `menuFontSize` | `MEDIUM` | `SMALL`, `MEDIUM`, `LARGE` |
+| `backlightPercent` | 60 | 10–100 %, 10 prosenttiyksikön askelin |
 | `timeDeltaFormat` | `SECONDS` | `SECONDS`, `MINUTES_SECONDS` |
-| `tripDisplayMode` | `METER` | `METER`, `TEN_METER`, `AUTO` |
-| `tripAutoHighKmh` | 31 | kokonaisluku km/h |
-| `tripAutoLowKmh` | 29 | kokonaisluku km/h; pienempi kuin yläraja |
-| `tripAutoDwellMs` | 1500 | portin validoima alue |
+| `tripDisplayMode` | `TRIP_1` | `TRIP_1`, `TRIP_2`, `BOTH` |
+| `externalResetTarget` | `TRIP_1` | `TRIP_1`, `TRIP_2` |
+| `internalResetTarget` | `TRIP_1` | `TRIP_1`, `TRIP_2` |
 | `jatResultSeconds` | 5 | 0–20 s |
 | `atDisplayDistanceM` | 10 | 1–20 m |

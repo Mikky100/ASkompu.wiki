@@ -72,7 +72,11 @@ Tuloksen jälkeen:
 2. käyttäjä muokkaa tarvittaessa minuutteja
 3. aika hyväksytään JAT-tyypin mukaisella painikkeella
 4. JAT-tuloaikaa ei enää näytetä
-5. normaali aikaeronäyttö palaa, alkava pisteväli näkyy seuraavan pistevälin kentässä ja seuraava jakso käynnistyy määritettynä lähtöaikana.
+5. valmistuneen jakson kertymät nollataan, normaali aikaeronäyttö palaa ja
+   alkava pisteväli näkyy seuraavan pistevälin kentässä
+6. uuden jakson aika alkaa elää heti hyväksyttyyn lähtöaikaan suhteutettuna;
+   tuleva lähtö näkyy ennakkona, mennyt lähtö myöhänä, ja pisteväli aktivoituu
+   lähtöhetkellä.
 
 Vaihtopistenappi ei tee normaalia vaihtopistettä hyväksymisen ja lähtöajan välillä. Hyväksyttyä aikaa voi korjata ennen lähtöä lyhyellä oikealla; vanha aika pysyy voimassa uuden hyväksymiseen asti.
 

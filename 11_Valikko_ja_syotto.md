@@ -31,13 +31,12 @@ Näyttöasetukset:
 - kirkkaus: 10–100 %, 10 prosenttiyksikön askelin
 - tekstin väri: valkoinen / punainen / vihreä.
 - näyttöselitteet pois/päälle.
+- valikkojen ja selitteiden kirjaisinkoko: pieni / keskikokoinen / suuri.
 
 Tekstin värin oletus on valkoinen. Valinta vaihtaa kaikki käyttöliittymän
 tekstit ja korostukset yhtenäisesti valkoisiksi, punaisiksi tai vihreiksi.
-Kirkkaus, tekstin väri ja näyttöselitteet tallennetaan pysyvästi vasta oikealla
+Kirkkaus, tekstin väri, näyttöselitteet ja kirjaisinkoko tallennetaan pysyvästi vasta oikealla
 hyväksyttäessä; vasen hylkää keskeneräisen muutoksen.
-
-Automaattisen tripin rajat ovat toteutusparametreja. Ne MAY tulla myöhemmin edistyneeseen valikkoon.
 
 ### Ajomääräyksen tila ja avaaminen
 
@@ -129,13 +128,17 @@ Vaihtopisteen pitkä painallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan. Yl
 
 Trip-valikon vähimmäissisältö:
 
-1. `NOLLAA TRIP 1`
-2. `NOLLAA TRIP 2`
-3. `ULKOINEN TRIP: TRIP 1 / TRIP 2`
+1. `NÄYTÄ: TRIP 1 / TRIP 2 / TRIP 1+2`
+2. `ULK.NOLLAUS: 1 / 2`
+3. `SIS.NOLLAUS: 1 / 2`
+4. `NOLLAA TRIP 1`
+5. `NOLLAA TRIP 2`
+6. `ULKOINEN TRIP: TRIP 1 / TRIP 2`, kun ulkoinen näyttö toteutetaan
 
-- Pääkompun erillinen Trip 1 -painike nollaa aina vain Trip 1:n.
-- Pääkompun erillinen Trip 2 -painike nollaa aina vain Trip 2:n.
-- Painikkeiden toiminta ei vaihdu avoinna olevan näkymän mukaan.
+- Pääkompun oma nollauspainike nollaa `SIS.NOLLAUS`-kohteen.
+- Molemmat ulkoiset maadoittavat nollaustulot nollaavat saman
+  `ULK.NOLLAUS`-kohteen.
+- `NÄYTÄ` ei muuta nollauskohteita.
 - Trip 2:n nollaus ei kuulu JAT-automaatioon.
 - Ulkoisen näytön nollauspyyntö sisältää kanavan. Pääkompu nollaa vain pyynnössä nimetyn tripin.
 - Ulkoisen näytön paikallista 1 m / 10 m tarkkuutta ei aseteta pääkompun valikosta.

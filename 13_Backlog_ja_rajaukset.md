@@ -5,10 +5,9 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 ## 13.1 Lähimmät avoimet päätökset
 
 - Maalituloksen poistuminen näytöltä ja mahdolliset myöhemmät lisätiedot. Ensimmäisen toteutuksen sisältö ja järjestys (`MAALI`, `HH:MM:SS`, `YHTEENSÄ n`) on määritelty.
-- Näyttöprofiilien tarkat pikselimitat ja fontit JC4827W543N- ja 480×320-porteille.
+- Näyttöprofiilin tarkat pikselimitat JC4827W543N-portille.
 - Automaattisen trip-tarkkuuden 29/31 km/h rajojen ja 1500 ms viiveen testaus oikeassa autossa.
 - LilyGO 320×170 -profiilin supistussäännöt sekä luettavuus todelliselta katseluetäisyydeltä.
-- Trip 2:n tarkka sijoittelu pääkompun näkymiin.
 - Tarvitaanko myöhemmin kahden samanaikaisen ulkoisen tripnäytön tuki.
 - Ulkoisen tripnäytön 5 V virtapolun kuormitettavuus, UART-häiriönsieto, päivitystaajuus ja mahdollinen myöhempi RS-485.
 - Ulkoisen tripnäytön kotelopainikkeen, RJ45-liittimen ja vedonpoiston lopullinen mekaaninen toteutus.
@@ -19,7 +18,6 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 ## 13.2 Myöhemmät ominaisuudet
 
 - Puuttuneen vaihtopisteen ja yli kolmen sekunnin jälkeen havaitun tuplapainalluksen korjaus.
-- Ajan manuaalinen yleiskorjaus erillisen lähtöaikakorjauksen lisäksi.
 - AT-pisteiden mahdollinen pisteytys, jos kilpailusäännöt sitä myöhemmin vaativat.
 - Lisänäytöt ja erilliset indikaattorit.
 - Ajomääräysten tuonti tai vienti ulkoisesta tiedostosta.

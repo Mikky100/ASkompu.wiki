@@ -54,8 +54,8 @@ Tiheä ABS-signaali voi vaatia desimaalitarkkuutta. Sisäinen arvo SHOULD tallen
 | Kalibrointi | `mmPerPulseFixed` |
 | Pisteytys | `lateFactor`, `earlyFactor` |
 | Painikkeet | `longPressDelayMs`, `repeatRateHz`, `pointLongPressMs`, `debounceMs` |
-| Näyttö | `displayProfile`, `textColor`, `showWidgetLabels`, `timeDeltaFormat`, `jatResultSeconds`, `atDisplayDistanceM` |
-| Trip-näyttö | `tripDisplayMode`, `tripAutoLowKmh`, `tripAutoHighKmh`, `tripAutoDwellMs` |
+| Näyttö | `displayProfile`, `textColor`, `backlightPercent`, `showWidgetLabels`, `menuFontSize`, `timeDeltaFormat`, `jatResultSeconds`, `atDisplayDistanceM` |
+| Tripit | `tripDisplayMode`, `externalResetTarget`, `internalResetTarget` |
 | Kilpailu | viimeisin kilpailutyyppi ja MAY viimeisin ajomääräysprofiili |
 
 Kaikilla asetuksilla MUST olla validoitu oletusarvo. Tallennuksessa käytetään skeemaversiota, jotta vanhat asetukset voidaan migroida tai palauttaa turvallisesti oletuksiin.

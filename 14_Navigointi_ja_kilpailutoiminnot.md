@@ -29,6 +29,9 @@ Kun päävalikon `AJOMÄÄRÄYS` avataan ja ajomääräys on olemassa, laite kys
 - Vaihtopisteen lyhyt vapautus aktivoi seuraavan pistevälin.
 - Aikaero ei nollaudu pisteväleittäin.
 - Normaali vaihtopiste voidaan perua vasemmalla noin kolmen sekunnin ajan.
+- Muulloin Vasen kytkee SPEED-välin manuaalisen miinustuksen päälle tai pois.
+- Oikea avaa 10 sekunnin askelin tehtävän `AIKA+-`-korjauksen; Oikea hyväksyy
+  ja Vasen peruu.
 
 Katso [Näyttö ja käyttöliittymä](4_Naytto_kilpailutila), [Tilat](5_Tilat_ja_jakson_kulku) ja [Laskenta](8_Laskentamallit).
 
@@ -50,7 +53,9 @@ Katso [AT:n tilasäännöt](5_Tilat_ja_jakson_kulku#55-at) ja [tapahtumaloki](9_
 4. Tuloaika näytetään normaalikelloa vahvempana; ihanneaikaa ei näytetä.
 5. Tulosvaiheen jälkeen ehdotetaan seuraavan jakson lähtöaikaa.
 6. Käyttäjä muuttaa minuutteja ja hyväksyy JAT-tyypin määräämällä painikkeella.
-7. Seuraava jakso käynnistyy hyväksyttynä aikana.
+7. Valmistunut jakso nollataan, mutta uuden jakson aika alkaa elää heti
+   hyväksyttyyn lähtöaikaan suhteutettuna. Tuleva lähtö näkyy ennakkona,
+   mennyt lähtö välittömänä myöhänä; pisteväli vaihtuu lähtöhetkellä.
 
 Katso [JAT-tila](5_Tilat_ja_jakson_kulku#56-jat), [JAT-näyttö](4_Naytto_kilpailutila#45-jat-tulos) ja [JAT-tyypit](6_Kilpailutyyppi_EMIT_ja_ei_EMIT).
 
@@ -76,7 +81,8 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 
 | Tilanne | Ylös/alas | Vasen | Oikea | Vaihtopiste |
 |---|---|---|---|---|
-| Ajonäyttö | avaa valikko | peruu tuoreen vaihtopisteen | korjaa hyväksyttyä lähtöaikaa ennen lähtöä | lyhyt: piste; pitkä: lisämääräys/TK |
+| Ajonäyttö | avaa valikko | peruu tuoreen pisteen; muuten SPEED-miinustus | avaa `AIKA+-`-korjauksen käynnissä olevalla jaksolla | lyhyt: piste; pitkä: lisämääräys/TK |
+| `AIKA+-` | muuttaa ±10 s | peruu | hyväksyy | ei toimintoa |
 | Valikko | selaa | palaa | avaa/hyväksyy | ei yleistoimintoa |
 | Ajomääräysvalinta (aina olemassa olevalle ajomääräykselle) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |

@@ -12,7 +12,9 @@ JatType           = MANNED_JAT | EMIT_JAT_OFFSET | EMIT_MLA | EMIT_ULA
 CompetitionState  = IDLE | WAIT_START | RUNNING | JAT_RESULT |
                     EDIT_START_TIME | FINISHED
 TripChannel       = TRIP_1 | TRIP_2
-TripDisplayMode   = METER | TEN_METER | AUTO
+TripDisplayMode   = TRIP_1 | TRIP_2 | BOTH
+TripResetTarget   = TRIP_1 | TRIP_2
+MenuFontSize      = SMALL | MEDIUM | LARGE
 ExternalTripPrecision = ONE_METER | TEN_METERS
 TimeDeltaFormat   = SECONDS | MINUTES_SECONDS
 DisplayProfileId  = INTERNAL_TRIP | EXTERNAL_TRIP | TIME_DELTA_FOCUS
@@ -74,6 +76,8 @@ trip1DistanceFixed: int64
 trip2DistanceFixed: int64
 speedFilteredKmhFixed: int32
 reverseActive: bool
+manualSubtractActive: bool
+timeAdjustmentSeconds: int32
 
 arrivalClockTime: optional<ClockTime>
 finalDeltaMs: optional<int64>
@@ -102,19 +106,18 @@ repeatRateHz: uint16
 
 displayProfile: DisplayProfileId
 textColor: TextColor                 # default WHITE
-showWidgetLabels: bool             # default false
+backlightPercent: uint8            # 10..100, default 60
+showWidgetLabels: bool             # default true
+menuFontSize: MenuFontSize         # default MEDIUM
 timeDeltaFormat: TimeDeltaFormat   # default SECONDS
 jatResultSeconds: uint8            # 0..20, default 5
 atDisplayDistanceM: uint8          # 1..20, default 10
 
-tripDisplayMode: TripDisplayMode
+tripDisplayMode: TripDisplayMode   # default TRIP_1
+externalResetTarget: TripResetTarget # default TRIP_1
+internalResetTarget: TripResetTarget # default TRIP_1
 externalTripSource: TripChannel       # default TRIP_1
-tripAutoLowKmh: uint8              # default 29
-tripAutoHighKmh: uint8             # default 31
-tripAutoDwellMs: uint16            # default 1500
 ```
-
-Validointi MUST varmistaa `tripAutoLowKmh < tripAutoHighKmh`.
 
 ## SegmentOverride
 

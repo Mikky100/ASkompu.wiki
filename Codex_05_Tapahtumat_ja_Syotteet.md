@@ -24,8 +24,10 @@ Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semantti
 - `POINT RELEASE` ennen pitkän painalluksen rajaa: normaali vaihtopistetapahtuma.
 - `POINT LONG_START`: avaa lisämääräys/TK-valinnan; seuraava release ei muodosta pistettä.
 - `AT RELEASE`: AT-tapahtuma.
-- `TRIP1_RESET` ja `FOOT_RESET`: nollaavat vain Trip 1:n; nollaus on voimassa painalluksen ajan ja kertymä alkaa vapautuksesta, jos portti toteuttaa painettuna pidettävän nollauksen.
-- `TRIP2_RESET`: nollaa vain Trip 2:n. Se on erillinen fyysinen painike eikä sen toiminta riipu näkyvästä näkymästä.
+- `TRIP1_RESET`: nollaa `internalResetTarget`-asetuksen mukaisen tripin.
+- `TRIP2_RESET` ja `FOOT_RESET`: ovat kaksi ulkoista tuloa ja nollaavat saman
+  `externalResetTarget`-asetuksen mukaisen tripin.
+- Nollaus on voimassa painalluksen ajan ja kertymä alkaa vapautuksesta.
 - JAT-tapahtumat MUST NOT muodostaa Trip 2 -nollausta, jäädytystä tai muuta Trip 2 -muutosta.
 - `UP/DOWN LONG_REPEAT`: yksi vakio toistonopeus.
 - `LEFT LONG_START`: keskeytä nykyinen UI-toiminto sen vahvistussäännön mukaan.
@@ -50,6 +52,13 @@ DistanceIncrementEvent {
 ```
 
 Peruutus tuottaa negatiivisen lisäyksen.
+
+ESP32-S3 + ILI9488 -portissa nopeus on aktiivinen LOW GPIO40-tulo ja keskeytys
+lasketaan laskevasta reunasta. Hyväksyttyjen reunojen minimiväli johdetaan
+aktiivisesta millimetriä/pulssi-kertoimesta ja 200 km/h enimmäisnopeudesta.
+Tätä nopeammat reunat hylätään ennen pulssimäärän kasvattamista. GPIO41 on
+aktiivinen LOW peruutustulo, GPIO42/GPIO39 ulkoiset nollaukset ja GPIO8
+valo-/virtakytkin. GPIO19/20 varataan natiivi-USB:lle.
 
 ## ReverseSignalEvent
 

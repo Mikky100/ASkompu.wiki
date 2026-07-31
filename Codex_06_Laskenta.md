@@ -34,6 +34,21 @@ deltaMs = tIdealMs − tRealMs
 
 Lähtökaava on `segmentDistanceM × 3600 / speedKmh`. Kun matka tallennetaan millimetreinä ja tulos halutaan millisekunteina, sitä vastaa yllä oleva kokonaislukumuoto. Toteutuksen SHOULD jakaa ennen kertomista tai käyttää muuta ylivuodolta suojaavaa kokonaislukumenetelmää. Jos matka tallennetaan muussa fixed-point-yksikössä, kaava sovitetaan yksikköön ja jaon katkaisusääntö testataan.
 
+Fyysisen pulssin lyhin hyväksytty väli johdetaan kalibroinnista:
+
+```text
+minimumPulseIntervalUs = mmPerPulse × 3600 / 200
+```
+
+missä 200 on hyväksytty enimmäisnopeus km/h. Raja lasketaan uudelleen
+käynnistyksessä ja hyväksytyn kalibrointimuutoksen jälkeen. Maadoittavasta
+GPIO40-tulosta lasketaan laskeva reuna, jotta RC-verkon hitaampi nouseva reuna
+ei siirrä pulssin ajoitusta.
+
+Manuaalinen miinustus käyttää samaa allekirjoitettua matkapolkua kuin
+peruutussignaali: pulssi vähentää fyysistä, jakso-, pisteväli- ja molempia
+tripmatkoja. Tila on sallittu vain käynnissä olevalla SPEED-välillä.
+
 ## WAIT_START
 
 Hyväksytty `stageStartClockTime` määrittää toteutuneen ajan:
@@ -43,6 +58,14 @@ tRealMs = nowClock − stageStartClockTime
 ```
 
 Ennen lähtöä `tRealMs` saa olla negatiivinen, jolloin aikaero on positiivinen. Menneisyyteen hyväksytty aika tuottaa myöhästymisen välittömästi.
+
+JAT:n valmistunut jakso ja sen kilpailukertymät nollataan ennen uuden
+lähtöajan käyttöä, mutta `tRealMs` alkaa tämän jälkeen elää heti yllä olevan
+kaavan mukaisesti; se ei odota lähtöhetkeä nollassa.
+
+Hyväksytty `AIKA+-`-korjaus lisätään kumulatiiviseen `tIdealMs`-arvoon
+10 sekunnin askelina. Muokkausta ei sovelleta ennen hyväksyntää, ja peruminen
+säilyttää aiemman ihanneajan.
 
 Pelkkä `HH:MM` ei yksilöi päivää. Kun ajomääräyksessä ei ole päivämäärää, käynnistys yhdistää lähtöajan nykyhetkeä lähimpään saman kellonajan esiintymään enintään 12 tuntia menneisyydessä tai tulevaisuudessa. Näin esimerkiksi kello 23:50 hyväksytty lähtö 00:05 tarkoittaa seuraavaa vuorokautta ja kello 00:10 hyväksytty lähtö 23:59 edellistä vuorokautta. Yli 12 tunnin päähän ajoitettava lähtö edellyttää myöhemmin päivämäärän tai erillisen vuorokausivalinnan.
 

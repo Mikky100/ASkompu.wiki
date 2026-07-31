@@ -16,13 +16,19 @@ Sisäiset laskentamatkat ja käyttäjän tripit ovat toisistaan riippumattomia. 
 - `segmentDistance` nollataan normaalissa vaihtopisteessä.
 - Jakson fyysinen nollapiste määräytyy [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaan.
 - Peruutussignaalin ollessa aktiivinen pulssi vähentää kaikkia kertyviä matkoja.
+- Käynnissä olevalla SPEED-välillä manuaalinen miinustus käsittelee myös
+  eteenpäin tulevat pulssit negatiivisena matkana. Vaihtopisteen kumoaminen on
+  Vasemman ensisijainen toiminto kumoamisikkunan ajan.
 - Sisäiset arvot säilytetään näyttötarkkuutta paremmalla tarkkuudella.
 
 ## 7.2 Trip 1
 
 - Trip 1 on nykyinen pääasiallinen käyttäjätrip.
-- Trip 1 -painike, jalkanollaus ja ulkoisen näytön `RESET(TRIP_1)` nollaavat Trip 1:n ilman vahvistusta kaikissa käyttötiloissa.
-- Paikallisen painettuna pidettävän Trip 1 -painikkeen aikana Trip 1 pysyy nollassa ja alkaa kertyä vapautuksesta.
+- Sisäinen nollauspainike nollaa `internalResetTarget`-asetuksen mukaisen tripin
+  ja molemmat ulkoiset nollaustulot `externalResetTarget`-asetuksen mukaisen
+  tripin. Oletus on molemmissa Trip 1.
+- Valitun tripin nollaus on voimassa painalluksen ajan ja kertymä alkaa
+  vapautuksesta.
 - Jokainen JAT-painallus nollaa Trip 1:n automaattisesti. `EMIT_MLA`- ja `EMIT_ULA`-kuluissa Trip 1 nollataan aina uudelleen varsinaisessa MLA/ULA-lähtöpisteessä, kun lähtöaika hyväksytään. `MANNED_JAT`- ja `EMIT_JAT_OFFSET`-kuluissa toista automaattinollausta ei tehdä.
 - Takautuva lähtöajan korjaus ei nollaa Trip 1:tä eikä siirrä sen fyysistä nollapistettä.
 - Trip 1 ei vaikuta ihanneaikaan, aikaeroon, SPEED-laskentaan tai pisteisiin.
@@ -30,18 +36,18 @@ Sisäiset laskentamatkat ja käyttäjän tripit ovat toisistaan riippumattomia. 
 ## 7.3 Trip 2
 
 - Trip 2 kertyy samasta kalibroidusta, allekirjoitetusta matkan muutoksesta kuin Trip 1.
-- Trip 2 käyttää omaa erillistä fyysistä nollauspainiketta.
-- Trip 2 -painike ja ulkoisen näytön `RESET(TRIP_2)` nollaavat vain Trip 2:n ilman vahvistusta.
-- Trip 1:n nollaus, jalkanollaus, vaihtopiste, lähtö, maali, JAT-painallus, JAT-tulo, JAT-lähtö tai muu JAT-automaatio MUST NOT nollata, jäädyttää tai muuten muuttaa Trip 2:ta.
+- Trip 2 voidaan valita sisäisen tai ulkoisten fyysisten nollausten kohteeksi.
+- JAT-automaatio ei nollaa Trip 2:ta.
 - Trip 2 ei vaikuta kilpailulaskentaan, aikaeroon, pisteytykseen, vaihtopistehistoriaan tai Trip 1:een.
 - Trip 2 MUST voida näyttää vähintään yhdessä pääkompun näkymässä.
 - Trip 2 MAY valita ulkoisen tripnäytön lähteeksi. Tämä ei ole ensimmäisen ulkoisen näyttötoteutuksen hyväksymisvaatimus.
 
 ## 7.4 Pääkompun tripnäyttö
 
-Pääkompun Trip 1 näytetään kilometreinä neljällä numerolla. Tarkkuusvaihtoehdot ovat `METER`, `TEN_METER` ja `AUTO`; täydellinen formaatti ja automaattirajat määritellään sivulla [Näyttö ja käyttöliittymä](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus). Näyttötarkkuus ei muuta sisäistä arvoa.
-
-Trip 2:n pääkompun näyttötapa käyttää samaa formatointia, mutta sen näkymävalinta ja nollaus ovat Trip 1:stä erillisiä.
+Pääkompun valinta `TRIPIT > NÄYTÄ` näyttää Trip 1:n, Trip 2:n tai molemmat
+rinnakkain. Täydellinen formaatti määritellään sivulla
+[Näyttö ja käyttöliittymä](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
+Näyttövalinta ei muuta sisäisiä arvoja tai nollauskohteita.
 
 ## 7.5 Ulkoinen tripnäyttö
 

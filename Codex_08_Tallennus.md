@@ -14,10 +14,14 @@ SettingsRepository.save(changedFields)
 - UI tekee yhden hallitun kirjoituksen hyväksynnässä tai valikosta poistuttaessa.
 - `textColor` tallennetaan arvona `WHITE`, `RED` tai `GREEN`; puuttuva,
   tuntematon tai vanhan skeeman arvo palautuu oletukseen `WHITE`.
-- `backlightPercent` tallennetaan 10 prosenttiyksikön askelin väliltä 10–100;
-  puuttuva tai virheellinen arvo palautuu oletukseen 100.
+- `backlightPercent` tallennetaan avaimella `backlight` 10 prosenttiyksikön
+  askelin väliltä 10–100; puuttuva tai virheellinen arvo palautuu oletukseen 60.
 - `showWidgetLabels` tallennetaan totuusarvona; puuttuva arvo palautuu oletukseen
-  `false`.
+  `true`. Nykyinen NVS-avain on `showLabels`.
+- `menuFontSize` tallennetaan avaimella `menuFont`; oletus on `MEDIUM`.
+- `tripDisplayMode` tallennetaan avaimella `tripDisplay`; oletus on `TRIP_1`.
+- `externalResetTarget` ja `internalResetTarget` tallennetaan avaimilla
+  `extTripReset` ja `intTripReset`; molempien oletus on `TRIP_1`.
 - Pääkompu tallentaa `externalTripSource`-valinnan.
 - Ulkoinen näyttö tallentaa paikallisen `ExternalTripPrecision`-asetuksensa omaan asetusvarastoonsa; sitä ei tallenneta pääkompun asetuksiin.
 
