@@ -2,7 +2,7 @@
 
 AS-kompu on suomalaisen autosuunnistuksen avoin kompu: se mittaa matkaa ja aikaa, laskee kumulatiivisen aikaeron sekä tukee TIME- ja SPEED-pistevälejä, JAT/AT-toimintoja, lisämääräystä ja tiekatkoa.
 
-Nykyinen julkaisu on **0.1.0 (prototyyppi)**. Se on ensimmäinen numeroitu laite- ja ajotestaukseen tarkoitettu pääversio, ei vielä tuotantovalmis tai turvallisuussertifioitu navigointilaite. Kilpailun hetkellistä runtime-tilaa ja tapahtumahistoriaa ei vielä palauteta sähkökatkon jälkeen, ulkoisen tripnäytön yhteys on kesken eikä erillistä RTC-laitteistoa ole integroitu.
+Nykyinen julkaisu on **0.1.1 (Verified-prototyyppi)**. Varmennettu: 147 native-testiä, molemmat laitekäännökset, ESP32-S3 ILI9488 -asennus ja USB-diagnostiikka. Fyysinen pulssigeneraattorikoe ja autotestaus ovat vielä tekemättä. Katso [julkaisun varmennusrajat](https://github.com/Mikky100/ASkompu/blob/0.1.1/docs/releases/0.1.1.md). Kilpailun hetkellistä runtime-tilaa ja tapahtumahistoriaa ei vielä palauteta sähkökatkon jälkeen, ulkoisen tripnäytön yhteys on kesken eikä erillistä RTC-laitteistoa ole integroitu.
 
 ## Miten tätä wikiä luetaan
 

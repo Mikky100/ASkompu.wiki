@@ -105,3 +105,11 @@ Kummankin tripin esitystapa ratkaistaan erikseen:
 Esimerkiksi 2343 m ja 2349 m näkyvät `TEN_METER`-tilassa molemmat `2.340`.
 Sisäistä trip-matkaa ei katkaista. Ensisijainen toiminnallinen määrittely on
 [tripin näyttötarkkuus](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
+
+## JAT+ULA/MLA: viivästetty pistevälin osuus
+
+Kun `stageIndex > 0`, JAT-tyyppi on `EMIT_ULA` tai `EMIT_MLA` ja tila on
+`WAIT_START`, aktiivisen pistevälin osuus ei sisälly ihanneaikaan. Hyväksytty
+lähtö määrää edelleen `tRealMs`-arvon. Lähtöhetkellä tilan vaihto `RUNNING`-tilaan
+aktivoi normaalin laskennan. Matkan fyysinen nollapiste ei muutu.
+Alkuperäinen kilpailun lähtö ja muut JAT-tyypit säilyvät ennallaan.

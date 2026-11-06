@@ -153,3 +153,15 @@ stale: bool
 - Ulkoisen näytön tarkkuus ei saa muuttaa pääkompun `DisplayModel`-arvoja.
 - Ulkoinen näyttö ilmaisee lähteen, paikallisen tarkkuuden ja vanhentuneen yhteyden.
 - Nollaus näkyy vasta pääkompun vahvistamassa tilapäivityksessä.
+
+## Issue #7–#9: uudet näyttöarvot
+
+`DisplayModel.displayOn` ohjaa taustavaloa. `tripTenMeterPrecision` on yhteinen
+nopeushystereesin tila; molemmat tripit formatoidaan sen avulla myös BOTH-tilassa.
+Tilan muutos invalidioi trip-alueen myös silloin, kun matka ei muutu.
+Nykyinen nopeuslähde on SpeedCalculatorin hyväksyttyyn pulssiväliin perustuva
+nopeus nollanopeusaikakatkaisuineen; uutta nopeussuodatinta ei lisätä.
+
+`PulseDiagnostics`-sivu saa lukon alla kopioidun laskuri- ja aikaleimatilannekuvan.
+GPIO ja laskettava reuna tulevat board-profiilista. Diagnostiikan päivitysväli
+on 2000 ms; normaali ajonäytön päivitysväli säilyy.

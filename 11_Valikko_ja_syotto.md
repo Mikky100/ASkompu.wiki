@@ -149,3 +149,40 @@ Trip-valikon vähimmäissisältö:
 - Erillistä `KOKONAISPISTEET`-valikkokohtaa ei käytetä, koska kokonaispisteet näkyvät jokaisen jaksotuloksen yhteydessä.
 - `TAPAHTUMAT` selaa tapahtumia järjestyksessä ja ilmaisee perutun tapahtuman yksiselitteisesti.
 - Ylös/alas selaa ja vasen palaa tulosvalikkoon. Erillistä `TAKAISIN`-valintaa ei lisätä.
+
+## 11.9 Painikeasetukset ja näytön sammutus
+
+Nykyisen valikkorakenteen polku on `JÄRJESTELMÄ → PAINIKEASETUKSET`.
+
+- `VIRTAPAINIKE: POIS / PÄÄLLE`: oikea vaihtaa toimintoa. Oletus jokaisessa
+  käynnistyksessä on pois; asetusta ei tallenneta NVS:ään.
+- `SAMMUTA NÄYTTÖ`: oikea sammuttaa näytön virtapainikeasetuksesta riippumatta.
+- Mikä tahansa vakaa näppäinpainallus tai ulkoinen nollaus herättää näytön.
+  Normaali painiketoiminto säilyy, myös ulkoisen nollauksen kohde ja pito.
+- Näytön sammutus ei pysäytä kelloa, trippien kertymistä tai kilpailua.
+
+## 11.10 Pulssidiagnostiikka
+
+`JÄRJESTELMÄ → DIAGNOSTIIKKA → oikea` avaa pulssisivun. Näkyvissä ovat kerroin,
+minimipulssiväli, havaitut/hyväksytyt/hylätyt/välitetyt, viimeiset erilliset
+havaittu- ja hyväksytty-välit, ikä, min/max, taajuus, nopeus ja ylivuodot.
+Alas nollaa vain seurantajakson; oikea jäädyttää historian ja tulostaa sen
+USB-sarjaporttiin. Vasen palaa yleisdiagnostiikkaan. USB-komennot ovat
+`p` (tilannekuva ja historia) sekä `r` (vain diagnostiikan nollaus).
+
+32 näytteen rengaspuskuri säilyttää viimeiset reunat. Vähintään 1,8-kertainen
+hyväksytty pulssiväli jäädyttää ensimmäisen poikkeaman ympäristön, myös sitä
+edeltävät reunat. Todellinen hidastuminen voi tuottaa saman vihjeen: kyse ei
+ole puuttuvan pulssin todisteesta. Uusi jakso aloitetaan nollauksella.
+Jäädytyksen jälkeen tallentamatta jätetyt näytteet ja rullaavan historian
+ylikirjoitukset raportoidaan erikseen. Pulssilaskurit jatkavat aina.
+
+Havaitut reunat tarkoittavat ISR:n näkemiä reunoja. Ne eivät mittaa nastalle
+saapumattomia tai ISR:ltä puuttuneita fyysisiä pulsseja. Hyväksyttyjen ja
+välitettyjen ero sisältää pääsilmukkaan odottavat pulssit; pysäytetyn ja
+tyhjennetyn jakson lopussa lukujen pitää täsmätä ilman ylivuotoa.
+Nollausrajalla odottava pulssierä toimitetaan normaaliin matkalaskentaan,
+mutta kuuluu diagnostiikassa päättyvään jaksoon. Suodatinta, kalibrointia,
+trippejä tai kilpailumatkoja ei nollata. Aikaleimat ja pulssivälit ovat
+uint32-mikrosekunteja; erotus käsittelee kiertymisen modulo 2^32 (noin 71,6 min).
+Sitä pidempi yksittäinen väli/ikä ei ole tästä aikaleimasta yksikäsitteinen.

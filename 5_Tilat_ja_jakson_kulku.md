@@ -99,3 +99,16 @@ Maalin vaihtopistepainallus toimii jakson päättämisen osalta kuten JAT, mutta
 - uutta lähtöaikaa ei ehdoteta
 - kokonaispisteet lasketaan
 - maalitulos näytetään, kun sen sisältö on määritelty.
+
+## Issue #6 ja #7: lähdön ja näyttövirran täsmennykset
+
+Jokaisessa sähkönkytkennässä näyttö syttyy ja virtapainiketoiminto on pois.
+Sitä ei palauteta pysyvästä muistista. Näytön voi sammuttaa valikosta ja
+mikä tahansa näppäin tai ulkoinen nollaus herättää sen pysäyttämättä laskentaa.
+
+JAT+ULA/MLA:n jälkeistä pistevälin ihanneaikaa ei lisätä saapumisessa,
+tulosvaiheessa, lähtöajan muokkauksessa eikä hyväksytyn tulevan lähtöajan
+odotuksessa. Odotuksen aikaero on lähtöaikaan jäljellä oleva aika. Vasta
+lähtöhetkellä pistevälin osuus aktivoituu kerran. Saapuminen 11:23:34,
+lähtö 11:25:00 ja TIME 5:00 tuottavat tavoiteajan 11:30:00. Toistuva tick
+tai lähtöajan korjaus ei monista lisäystä. Fyysinen nollapiste säilyy ennallaan.

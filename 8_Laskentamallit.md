@@ -54,3 +54,10 @@ EMIT-ULA/MLA-tapauksessa JAT-alueen pulssit eivät kerrytä uuden jakson `segmen
 ## 8.5 Lisämääräys ja tiekatko
 
 Lisämääräys tai TK korvaa valitun pistevälialueen alkuperäiset TIME/SPEED-määräykset yhdellä TIME-määräyksellä. Aktiivinen alue lasketaan uudelleen tallennetusta alkupisteen ajasta ja matkasta. Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
+
+## 8.6 JAT+ULA/MLA-odotuksen ihanneaika
+
+Ennen hyväksyttyä ULA/MLA-lähtöhetkeä uuden pistevälin osuus on nolla:
+`deltaMs = -tRealMs`. Lähtöhetkellä mukaan otetaan aktiivisen pistevälin
+normaali TIME/MITTIS/SPEED-osuus. TIME 300 s alkaa lähtöajasta, ei
+JAT-saapumisesta. Alkukilpailun ja muiden JAT-tyyppien toiminta säilyy.

@@ -53,9 +53,12 @@ säilyvät natiivi-USB:n D−/D+-nastoina, joten vasemman USB-C-liittimen Hardwa
 CDC/JTAG ja USB CDC käynnistyksessä ovat käytössä. GPIO1, GPIO2, GPIO18,
 GPIO21 ja GPIO38 jätetään tässä profiilissa vapaiksi.
 
-GPIO8:n sulkeminen GND:hen kytkee GPIO9:n PWM-ohjaamat näytön taustavalon ja
-myöhemmin lisättävät näppäimistöledit päälle. Kytkimen avaaminen sammuttaa vain
-valot; ESP32, kello, pulssilaskenta ja kilpailulogiikka jatkavat toimintaansa.
+Näyttö ja GPIO9:n PWM-ohjatut valot ovat jokaisessa käynnistyksessä päällä.
+GPIO8:n virtapainiketoiminto on oletuksena pois ja sen voi ottaa käyttöön vain
+kyseisen käyttökerran ajaksi painikeasetuksista. Käytössä GPIO8:n sulkeminen
+GND:hen sytyttää valot ja avaaminen sammuttaa ne. Mikä tahansa näppäin tai
+ulkoinen nollaus palauttaa näytön. ESP32, kello, pulssilaskenta ja kilpailu
+jatkavat myös pimeänä. Katso [valikko ja syöttö](11_Valikko_ja_syotto).
 
 ILI9488 käyttää 40 MHz SPI-kelloa ja näyttöinversiota värien oikeaa toistoa varten. Perus- ja kilpailunäkymän normaali enimmäispäivitysväli on 50 ms; LilyGO-profiilissa se on 100 ms. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet. Trip 1, kello, nykyinen pisteväli, aikaero, seuraava pisteväli ja debug-rivi voidaan päivittää erillisinä alueina.
 

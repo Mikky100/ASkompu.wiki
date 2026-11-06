@@ -81,4 +81,18 @@ Pitkä vaihtopistepainallus avaa UI-valinnan eikä muodosta domainin vaihtopiste
 
 ## Näytön virta
 
-`displayOn` on portin tila, ei kilpailun päätila. `displayOn=false` estää piirtämisen mutta ei tick-, pulssi- tai painiketapahtumien käsittelyä.
+`displayOn` välitetään coresta näyttöportille, eikä se ole kilpailun päätila.
+`displayOn=false` sammuttaa taustavalon mutta ei tick-, pulssi- tai painiketapahtumien käsittelyä.
+
+## Issue #6 ja #7
+
+ULA/MLA:n uuden jakson `WAIT_START` käyttää nollaa aktiivisen pistevälin
+osuutena. `RUNNING` laskee osuuden normaalista määritelmästä; lisäystä ei tehdä
+kertymää kasvattavana tick-operaationa. Näin viive, takautuva hyväksyntä ja
+lähtöajan korjaus eivät monista lisäystä.
+
+Core omistaa `displayOn`- ja käyttökertakohtaisen `powerButtonEnabled`-tilan.
+Oletukset ovat true ja false. Portti välittää GPIO8:n vakaat muutokset ja
+herättää näytön vakaasta painalluksesta myös silloin, kun normaali toiminto
+toimitetaan vasta vapautuksessa. Normaali painiketoiminto säilyy.
+Asetuksella ei ole NVS-avainta.

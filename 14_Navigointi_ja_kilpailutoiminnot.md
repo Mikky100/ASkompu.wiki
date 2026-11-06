@@ -87,3 +87,14 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 | Ajomääräysvalinta (aina olemassa olevalle ajomääräykselle) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |
 | Maalituloksen kuittaus | ei toimintoa | palaa perusnäkymään | palaa perusnäkymään | ei toimintoa |
+
+## Issue #6–#9: täsmennetyt käyttökulut
+
+- Näyttö syttyy käynnistyksessä; virtapainike on käyttökertakohtaisesti pois.
+  [Painikeasetusten](11_Valikko_ja_syotto) Sammuta näyttö ei pysäytä laskentaa;
+  mikä tahansa näppäin tai ulkoinen nollaus herättää.
+- JAT+ULA/MLA:ssa seuraavan pistevälin aika aktivoituu vasta lähtöhetkellä
+  [laskentamallin](8_Laskentamallit) mukaisesti.
+- Molempien sisäisten trippien tarkkuus vaihtuu [näyttömäärittelyn](4_Naytto_kilpailutila)
+  nopeusrajoilla, muuttamatta laskentatarkkuutta.
+- Pulssihistoria luetaan [diagnostiikan](11_Valikko_ja_syotto) kautta USB:stä.

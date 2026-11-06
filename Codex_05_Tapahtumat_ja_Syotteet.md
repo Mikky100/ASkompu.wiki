@@ -89,3 +89,21 @@ ExternalTripResetRequest {
 - Automaattista uudelleenlähetystä ei tehdä yhteyden palauduttua.
 - Hyväksytty komento kuitataan seuraavassa ulkoisen näytön tilapäivityksessä.
 - LilyGOn piirilevypainikkeet saavat muodostaa kilpailutapahtumia vain testiympäristössä; autotestissä syöte tulee erillisestä kotelopainikkeesta.
+
+## Pulssidiagnostiikan toteutussopimus (issue #9)
+
+ISR kasvattaa havaitut ja hyväksytyt/hylätyt laskurit sekä päivittää kiinteän
+32 näytteen historian. Ei tulostusta, muistivarausta tai NVS-kirjoitusta ISR:ssä.
+Suodatus käyttää edelleen viimeistä hyväksyttyä reunaa, ei viimeistä havaittua.
+Laskurit saturoivat ja ylivuotolippu sekä pending/lifetime-ylivuodot raportoidaan.
+Historia jäätyy ensimmäiseen vähintään 1,8-kertaiseen hyväksyttyyn väliin tai
+käsin. Kääritty historia ja jäädytyksen jälkeinen tallentamatta jättäminen
+raportoidaan erikseen; ne eivät tarkoita matkapulssin menetystä.
+
+ISR ja pääsilmukka käyttävät samaa portMUX-lukkoa. Diagnostiikan nollaus ja
+pending-erän tyhjennys ovat samassa kriittisessä osassa: erä toimitetaan
+sovellukselle, mutta se ei kasvata uuden seurantajakson välitettyjä.
+Suodattimen aikaleima ja lifetime-pulssit säilyvät. USB-raportti kopioi
+jäädytetyn historian ja lähettää korkeintaan 64 tavua pääsilmukan kierroksella,
+vain kun sarjaportissa on tilaa. Ei automaattista jatkuvaa tulostusta.
+USB `p` ja `r` vastaavat näytön tilannekuva- ja nollaustoimintoja.
