@@ -73,8 +73,10 @@ Yksikköä tai tyyppitekstiä ei lisätä. Nykyinen ja seuraava ovat sama widget
 
 ### Trip
 
-- Alle 10 km: metritarkkuus, esimerkiksi `1.234`.
-- Vähintään 10 km matka pakottaa nelinumeroisen 10 m -muodon, esimerkiksi `12.34`.
+- Alle 10 km:n itseisarvoinen matka: aina kolme desimaalia. Nopeusperusteisessa 1 m -tilassa 2343 m näkyy `2.343`; 10 m -tilassa sekä 2343 m että 2349 m näkyvät `2.340`.
+- Vähintään 10 km:n itseisarvoinen matka pakottaa nykyisen kahden desimaalin 10 m -muodon, esimerkiksi `12.34`, nopeudesta riippumatta.
+- Nopeusperusteinen tila on yhteinen Trip 1:lle ja Trip 2:lle; matkaraja sovelletaan erikseen. Rajat ovat yli 31 / alle 29 km/h, yhtäjaksoinen viive 1500 ms; katso [ensisijainen määrittely](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
+- Näyttöarvo katkaistaan kohti nollaa. Sisäinen millimetrimatka ei muutu.
 - `BOTH` jakaa trip-widgetin kahdelle saman kokoiselle arvolle.
 
 ## LayoutProfile

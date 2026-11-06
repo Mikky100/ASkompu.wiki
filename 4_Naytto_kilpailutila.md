@@ -60,9 +60,26 @@ Tila poistuu vaihtopisteessä tai ajonäkymästä poistuttaessa.
 
 ## 4.3 Tripin näyttötarkkuus
 
-Trip näytetään alle 10 km matkalla metritarkkuudella, esimerkiksi `1.234`.
-Vähintään 10 km matkalla käytetään nelinumeroista 10 metrin muotoa, esimerkiksi
-`12.34`. Sisäinen matka säilyy aina millimetreinä; näyttömuoto ei muuta sitä.
+Sisäisen tripnäytön nopeusperusteinen tarkkuus koskee Trip 1:tä ja Trip 2:ta
+myös rinnakkaisnäkymässä. Nopeudesta johdettu tarkkuustila on yhteinen.
+
+- Käynnistyksen lähtötila on 1 metrin tarkkuus.
+- Suodatettu nopeus yli 31 km/h yhtäjaksoisesti vähintään 1500 ms vaihtaa 10 metrin tarkkuuteen.
+- Suodatettu nopeus alle 29 km/h yhtäjaksoisesti vähintään 1500 ms palauttaa 1 metrin tarkkuuden.
+- Välillä 29–31 km/h, rajat mukaan lukien, tila säilyy. Jos vaihdon ehto keskeytyy, sen viive nollautuu.
+
+Alle 10 km:n itseisarvoinen matka näytetään aina kolmella desimaalilla.
+1 metrin tilassa 2343 m näkyy `2.343`. 10 metrin tilassa metrin numeropaikka
+on nolla: sekä 2343 m että 2349 m näkyvät `2.340`, ja 2350 m näkyy `2.350`.
+Arvo katkaistaan kohti nollaa, ei pyöristetä; sama koskee negatiivisia arvoja.
+
+Vähintään 10 km:n itseisarvoinen matka näytetään kuten ennenkin 10 metrin
+tarkkuudella kahdella desimaalilla nopeudesta riippumatta: 12349 m näkyy `12.34`.
+Tasan 10 km näkyy `10.00`. Matkaraja arvioidaan kummallekin tripille erikseen.
+Sisäinen matka säilyy aina millimetreinä; näyttömuoto ei muuta sitä tai kilpailulaskentaa.
+Ulkoisen näytön paikallinen tarkkuusasetus säilyy erillisenä.
+
+Toteutuksen ja testauksen seuranta: [issue #8](https://github.com/Mikky100/ASkompu/issues/8).
 
 ## 4.4 Trip 2 ja ulkoinen tripnäyttö
 

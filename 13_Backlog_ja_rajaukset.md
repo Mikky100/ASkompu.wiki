@@ -6,7 +6,6 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 
 - Maalituloksen poistuminen näytöltä ja mahdolliset myöhemmät lisätiedot. Ensimmäisen toteutuksen sisältö ja järjestys (`MAALI`, `HH:MM:SS`, `YHTEENSÄ n`) on määritelty.
 - Näyttöprofiilin tarkat pikselimitat JC4827W543N-portille.
-- Automaattisen trip-tarkkuuden 29/31 km/h rajojen ja 1500 ms viiveen testaus oikeassa autossa.
 - LilyGO 320×170 -profiilin supistussäännöt sekä luettavuus todelliselta katseluetäisyydeltä.
 - Tarvitaanko myöhemmin kahden samanaikaisen ulkoisen tripnäytön tuki.
 - Ulkoisen tripnäytön 5 V virtapolun kuormitettavuus, UART-häiriönsieto, päivitystaajuus ja mahdollinen myöhempi RS-485.
@@ -14,6 +13,10 @@ Tälle sivulle kirjataan vain päätökset, joita nykyinen toiminnallinen määr
 - Ulkoisen näytön paikallisen tarkkuusasetuksen huoltokäyttöliittymä.
 - Täydellisen sähkökatkon aikainen runtime-tilan palautus ja tapahtumalokin eheys.
 - Pysyvien asetusten skeemaversio ja migraatiopolitiikka.
+
+## Vahvistetut muutokset: toteutus ja testaus kesken
+
+- [Issue #8: sisäisen tripnäytön nopeusperusteinen 1 m / 10 m näyttötarkkuus](https://github.com/Mikky100/ASkompu/issues/8). Toiminnallinen päätös on vahvistettu [näyttömäärittelyssä](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus): yli 31 km/h / alle 29 km/h yhtäjaksoisesti 1500 ms; välialueella tila säilyy. Alle 10 km:n matka säilyttää kolme desimaalia, mutta 10 m -tilassa metrin numeropaikka on nolla (2343 m ja 2349 m → `2.340`). Vähintään 10 km:n esitystapa säilyy ennallaan. Seurattavana ovat toteutus, raja- ja viivetestit sekä toiminnan ja luettavuuden varmistus oikeassa autossa. Rajat ja viive eivät ole avoimia toiminnallisia päätöksiä.
 
 ## 13.2 Myöhemmät ominaisuudet
 

@@ -84,14 +84,24 @@ JAT:n ja fyysisen ULA/MLA-lähtöpisteen väliset pulssit kirjataan fyysiseen hi
 
 ## Tripin automaattitarkkuus
 
-Tarkkuus on vain UI-tila:
+Sisäisen näytön tarkkuus on vain UI-tila, yhteinen Trip 1:lle ja Trip 2:lle.
+Lähtötila on `METER`. Tilaa päivitetään suodatetun nopeuden perusteella:
 
 ```text
-if distanceKm >= 10:
-  effectiveMode = TEN_METER
-else if configuredMode == AUTO:
-  if filteredSpeedKmh > high for dwell: effectiveMode = TEN_METER
-  if filteredSpeedKmh < low  for dwell: effectiveMode = METER
+if filteredSpeedKmh > 31 continuously for 1500 ms:
+  speedMode = TEN_METER
+if filteredSpeedKmh < 29 continuously for 1500 ms:
+  speedMode = METER
 ```
 
-Välillä `low..high` tila säilyy. Sisäistä trip-matkaa ei katkaista.
+Välillä 29–31 km/h (rajat mukaan lukien) tila säilyy. Ehdon keskeytyminen
+nollaa kyseisen vaihdon viiveen. Nopeusperusteinen tila ei ole ulkoisen näytön asetus.
+
+Kummankin tripin esitystapa ratkaistaan erikseen:
+
+- `abs(distanceMm) < 10000000`: kolme desimaalia; `METER` katkaisee täysiin metreihin ja `TEN_METER` täysiin kymmenmetreihin kohti nollaa.
+- `abs(distanceMm) >= 10000000`: nykyinen kahden desimaalin 10 m -muoto nopeustilasta riippumatta.
+
+Esimerkiksi 2343 m ja 2349 m näkyvät `TEN_METER`-tilassa molemmat `2.340`.
+Sisäistä trip-matkaa ei katkaista. Ensisijainen toiminnallinen määrittely on
+[tripin näyttötarkkuus](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
