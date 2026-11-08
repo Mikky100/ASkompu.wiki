@@ -53,12 +53,12 @@ säilyvät natiivi-USB:n D−/D+-nastoina, joten vasemman USB-C-liittimen Hardwa
 CDC/JTAG ja USB CDC käynnistyksessä ovat käytössä. GPIO1, GPIO2, GPIO18,
 GPIO21 ja GPIO38 jätetään tässä profiilissa vapaiksi.
 
-Näyttö ja GPIO9:n PWM-ohjatut valot ovat jokaisessa käynnistyksessä päällä.
-GPIO8:n virtapainiketoiminto on oletuksena pois ja sen voi ottaa käyttöön vain
-kyseisen käyttökerran ajaksi painikeasetuksista. Käytössä GPIO8:n sulkeminen
-GND:hen sytyttää valot ja avaaminen sammuttaa ne. Mikä tahansa näppäin tai
-ulkoinen nollaus palauttaa näytön. ESP32, kello, pulssilaskenta ja kilpailu
-jatkavat myös pimeänä. Katso [valikko ja syöttö](11_Valikko_ja_syotto).
+GPIO8:n sulkeminen GND:hen kytkee GPIO9:n PWM-ohjaamat näytön taustavalon ja
+myöhemmin lisättävät näppäimistöledit päälle, kun virtapainike on otettu
+istunnossa käyttöön valikosta. Virtapainike on oletuksena pois käytöstä eikä
+asetusta tallenneta. Kytkimen tai päävalikon `SAMMUTA NÄYTTÖ` -toiminnon
+sammuttaessa valot ESP32, kello, pulssilaskenta ja kilpailulogiikka jatkavat
+toimintaansa; mikä tahansa painike herättää näytön.
 
 ILI9488 käyttää 40 MHz SPI-kelloa ja näyttöinversiota värien oikeaa toistoa varten. Perus- ja kilpailunäkymän normaali enimmäispäivitysväli on 50 ms; LilyGO-profiilissa se on 100 ms. Koko 480×320-ruutua ei siirretä jokaisella päivityksellä, vaan portti siirtää muuttuneet sprite-alueet. Trip 1, kello, nykyinen pisteväli, aikaero, seuraava pisteväli ja debug-rivi voidaan päivittää erillisinä alueina.
 
@@ -70,7 +70,7 @@ yhteistä GND:tä. Levylle ei tuoda auton 12 V raakajännitettä.
 | Tulo | Sarjavastus | Ylösveto +3,3 V:iin | Kondensaattori tulosta GND:hen |
 |---|---:|---:|---:|
 | Valokytkin GPIO8 | 1 kΩ | 10 kΩ | 1 µF |
-| Nopeus GPIO40 | 1 kΩ | 4,7 kΩ | 330 nF |
+| Nopeus GPIO40 | 220 Ω | 4,7 kΩ | 330 nF |
 | Peruutus GPIO41 | 1 kΩ | 4,7 kΩ | 1 µF |
 | Ulkoinen nollaus GPIO42 | 1 kΩ | 4,7 kΩ | 10 µF |
 | Ulkoinen nollaus GPIO39 | 1 kΩ | 4,7 kΩ | 10 µF |
@@ -78,6 +78,10 @@ yhteistä GND:tä. Levylle ei tuoda auton 12 V raakajännitettä.
 Nopeustulo sopii sekä avoimen kollektorin transistorilähdölle että
 maadoittavalle reed-kytkimelle. Ohjelma laskee laskevan reunan ja hylkää
 kalibrointikertoimeen nähden yli 200 km/h vastaavat liian nopeat reunat.
+
+GPIO42-jalkanollauksen ohjelmallinen debounce on 5 ms. Kytkennän 10 µF
+kondensaattori ja 4,7 kΩ ylösveto muodostavat lisäksi laitteistotason
+suodatuksen.
 
 Kolmen lämpimän valkoisen näppäimistöledin anodit syötetään +5 V:sta, jokainen
 oman johdossa olevan 220 Ω etuvastuksensa kautta. Katodit yhdistetään BC547B:n
@@ -112,7 +116,10 @@ Ensimmäisen laitedemon testialusta on tavallinen 1,9 tuuman `LILYGO_TDISPLAY_S3
 
 Kaikki painikkeet luetaan aktiivisena LOW-tasona sisäisellä pull-up-vastuksella. GPIO13 on jatkuva tasotulo: LOW tarkoittaa peruutusta ja HIGH ajoa eteenpäin. LilyGO-testiprofiili hyväksyy uuden suunnan, kun taso on pysynyt samana 20 ms; vakaa suunta luetaan ennen pulssierän käsittelyä. ESP32-C3-pulssigeneraattorin lähtö on 3,3 V logiikkaa. LilyGOlla ja ESP32-C3:lla MUST olla yhteinen GND. Jos molemmat kortit saavat virran omista USB-liitännöistään, niiden 5 V -pinnejä MUST NOT yhdistää.
 
-Painiketulkinta käyttää 20 ms jatkuvaa debouncea ja hylkää saman fyysisen painalluksen jälkeen 150 ms sisällä syntyvän toisen vakaan painallussyklin. Oikean painikkeen suoja-aika on 350 ms ja sen normaali navigointitapahtuma syntyy vasta vakaan vapautuksen jälkeen. Suoja koskee myös vapautuksesta muodostettavaa lyhyttä vaihtopistepainallusta; pitkä painallus ja ylös/alas-toisto säilyvät erillisinä tapahtumina.
+Painiketulkinta käyttää 12 ms jatkuvaa debouncea. Oikean painikkeen suoja-aika
+on 180 ms ja sen normaali navigointitapahtuma syntyy vasta vakaan vapautuksen
+jälkeen. Vaihtopisteen erillinen 500 ms suoja-aika ja pitkän painalluksen
+turvaraja säilyvät ennallaan. Ylös/alas-toiston väli on 50 ms.
 
 Trip 1 -nollaus ja jalkanollaus säilyvät core-toimintoina, mutta niillä ei ole fyysistä GPIO-syötettä tässä LilyGO-testiprofiilissa. GPIO14 MUST NOT muodostaa Trip 1 -nollausta.
 
@@ -147,7 +154,7 @@ Erillistä TK-nappia ei tässä määrittelyssä ole. TK avataan vaihtopistenapi
 
 ## Nappitapahtumat
 
-- Debounce-oletus on `20 ms`.
+- Debounce-oletus on `12 ms`.
 - Aktiivisen LOW-painikkeen molemmat reunat aikaleimataan `CHANGE`-keskeytyksessä pieneen painikekohtaiseen rengaspuskuriin. Debounce sekä lyhyen, pitkän ja toistuvan painalluksen tulkinta tehdään keskeytyksen ulkopuolella.
 - Reunapuskuri säilyttää myös kokonaan näyttösiirron aikana tapahtuneen lyhyen painalluksen.
 - Vaihtopisteen pitkän painalluksen oletusraja on `1200 ms`.

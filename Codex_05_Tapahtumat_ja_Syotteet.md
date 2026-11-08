@@ -17,13 +17,15 @@ clockTime: ClockTime
 monotonicTime: MonotonicTime
 ```
 
-Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semanttiset tapahtumat. ESP32-portissa jokaisen aktiivisen LOW-painikkeen `CHANGE`-keskeytys tallentaa fyysisen reunan ja monotonisen aikaleiman painikekohtaiseen rengaspuskuriin. `20 ms` debounce ja semanttinen tulkinta suoritetaan keskeytyksen ulkopuolella. Näin näyttösiirron aikana kokonaan tapahtunut lyhyt painallus ei katoa.
+Portti vastaa debouncesta ja painalluksen kestosta. Corelle toimitetaan semanttiset tapahtumat. ESP32-portissa jokaisen aktiivisen LOW-painikkeen `CHANGE`-keskeytys tallentaa fyysisen reunan ja monotonisen aikaleiman painikekohtaiseen rengaspuskuriin. `12 ms` debounce ja semanttinen tulkinta suoritetaan keskeytyksen ulkopuolella. Näin näyttösiirron aikana kokonaan tapahtunut lyhyt painallus ei katoa.
 
 ### Erityissäännöt
 
 - `POINT RELEASE` ennen pitkän painalluksen rajaa: normaali vaihtopistetapahtuma.
 - `POINT LONG_START`: avaa lisämääräys/TK-valinnan; seuraava release ei muodosta pistettä.
 - `AT RELEASE`: AT-tapahtuma.
+- Jos AT-overlay on jo näkyvissä, `AT RELEASE` vain piilottaa overlayn eikä luo
+  tai peru tapahtumaa. Muulloin se luo uuden AT-tapahtuman.
 - `TRIP1_RESET`: nollaa `internalResetTarget`-asetuksen mukaisen tripin.
 - `TRIP2_RESET` ja `FOOT_RESET`: ovat kaksi ulkoista tuloa ja nollaavat saman
   `externalResetTarget`-asetuksen mukaisen tripin.
@@ -60,6 +62,13 @@ Tätä nopeammat reunat hylätään ennen pulssimäärän kasvattamista. GPIO41 
 aktiivinen LOW peruutustulo, GPIO42/GPIO39 ulkoiset nollaukset ja GPIO8
 valo-/virtakytkin. GPIO19/20 varataan natiivi-USB:lle.
 
+Pulssiportti ylläpitää keskeytysturvallisesti havaittujen, hyväksyttyjen,
+hylättyjen ja corelle välitettyjen pulssien laskureita sekä kiinteän 32 näytteen
+historiapuskurin. Epäilyttävä pitkä hyväksytty väli jäädyttää historian.
+Diagnostiikan nollaus ei nollaa tripejä, kalibrointia tai kilpailutilaa.
+USB-sarjaportin `p` tuottaa ei-estävän diagnostiikkaraportin ja `r` nollaa vain
+diagnostiikkalaskurit.
+
 ## ReverseSignalEvent
 
 Peruutussignaalin muutos tallennetaan erillisenä tapahtumana, jotta historia voidaan laskea uudelleen.
@@ -89,21 +98,3 @@ ExternalTripResetRequest {
 - Automaattista uudelleenlähetystä ei tehdä yhteyden palauduttua.
 - Hyväksytty komento kuitataan seuraavassa ulkoisen näytön tilapäivityksessä.
 - LilyGOn piirilevypainikkeet saavat muodostaa kilpailutapahtumia vain testiympäristössä; autotestissä syöte tulee erillisestä kotelopainikkeesta.
-
-## Pulssidiagnostiikan toteutussopimus (issue #9)
-
-ISR kasvattaa havaitut ja hyväksytyt/hylätyt laskurit sekä päivittää kiinteän
-32 näytteen historian. Ei tulostusta, muistivarausta tai NVS-kirjoitusta ISR:ssä.
-Suodatus käyttää edelleen viimeistä hyväksyttyä reunaa, ei viimeistä havaittua.
-Laskurit saturoivat ja ylivuotolippu sekä pending/lifetime-ylivuodot raportoidaan.
-Historia jäätyy ensimmäiseen vähintään 1,8-kertaiseen hyväksyttyyn väliin tai
-käsin. Kääritty historia ja jäädytyksen jälkeinen tallentamatta jättäminen
-raportoidaan erikseen; ne eivät tarkoita matkapulssin menetystä.
-
-ISR ja pääsilmukka käyttävät samaa portMUX-lukkoa. Diagnostiikan nollaus ja
-pending-erän tyhjennys ovat samassa kriittisessä osassa: erä toimitetaan
-sovellukselle, mutta se ei kasvata uuden seurantajakson välitettyjä.
-Suodattimen aikaleima ja lifetime-pulssit säilyvät. USB-raportti kopioi
-jäädytetyn historian ja lähettää korkeintaan 64 tavua pääsilmukan kierroksella,
-vain kun sarjaportissa on tilaa. Ei automaattista jatkuvaa tulostusta.
-USB `p` ja `r` vastaavat näytön tilannekuva- ja nollaustoimintoja.

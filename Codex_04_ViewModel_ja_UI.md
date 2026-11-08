@@ -73,10 +73,8 @@ Yksikköä tai tyyppitekstiä ei lisätä. Nykyinen ja seuraava ovat sama widget
 
 ### Trip
 
-- Alle 10 km:n itseisarvoinen matka: aina kolme desimaalia. Nopeusperusteisessa 1 m -tilassa 2343 m näkyy `2.343`; 10 m -tilassa sekä 2343 m että 2349 m näkyvät `2.340`.
-- Vähintään 10 km:n itseisarvoinen matka pakottaa nykyisen kahden desimaalin 10 m -muodon, esimerkiksi `12.34`, nopeudesta riippumatta.
-- Nopeusperusteinen tila on yhteinen Trip 1:lle ja Trip 2:lle; matkaraja sovelletaan erikseen. Rajat ovat yli 31 / alle 29 km/h, yhtäjaksoinen viive 1500 ms; katso [ensisijainen määrittely](4_Naytto_kilpailutila#43-tripin-näyttötarkkuus).
-- Näyttöarvo katkaistaan kohti nollaa. Sisäinen millimetrimatka ei muutu.
+- Alle 10 km: metritarkkuus, esimerkiksi `1.234`.
+- Vähintään 10 km matka pakottaa nelinumeroisen 10 m -muodon, esimerkiksi `12.34`.
 - `BOTH` jakaa trip-widgetin kahdelle saman kokoiselle arvolle.
 
 ## LayoutProfile
@@ -108,6 +106,14 @@ Sama asetus ohjaa alareunan kontekstiohjeita. Kun asetus on `true`, vasemman pai
 - `timeDelta.valueSeconds = trunc(finalDeltaMs / 1000)`
 - `timeDelta.frozen = true`
 - erillistä ihanneaikaa ei muodosteta näyttöön.
+- Automaattisella `EMIT_JAT_OFFSET`-lähdöllä malli sisältää lisäksi hyväksytyn
+  lähtöajan ja nykyisen kellon. Renderöinti näyttää ne yhtä aikaa sekä tuloajan
+  ja aikaeron pienempänä.
+
+## EDIT_START_TIME
+
+- `proposedClockTime` säilyttää myös sekunnit.
+- `currentClockTime` näytetään samassa näkymässä ehdotuksen kanssa.
 
 ## FINISH_RESULT
 
@@ -124,6 +130,16 @@ Sama asetus ohjaa alareunan kontekstiohjeita. Kun asetus on `true`, vasemman pai
 - Tapahtumanäkymä saa valitun `EventRecord`-arvon ja näyttää tapahtumatyypin, kellonajan, jakson, pistevälin sekä peruutusmerkinnän.
 
 ## Renderöinnin käytännöt
+
+`DisplayModel` sisältää `displayOn`-lipun ja tripin esitystarkkuuden. Portti
+ohjaa taustavaloa `displayOn`-arvolla; arvon muuttuminen ei pysäytä corea.
+`tripTenMeterPrecision` vaikuttaa vain muotoiluun, ei tripin sisäiseen
+millimetriarvoon.
+
+`PULSE_DIAGNOSTICS` näyttää pulssiportin kopioidun snapshotin: havaitut,
+hyväksytyt, hylätyt ja välitetyt reunat, viimeiset välit, minimi/maksimi,
+ylivuodot, historiatilan sekä GPIO:n, reunan ja kalibroinnin. Alas pyytää vain
+diagnostiikan nollausta ja oikea USB-raporttia; vasen palaa diagnostiikkaan.
 
 - Käytä tasalevyisiä numeroita tai merkkikohtaista sijoittelua.
 - ILI9488-portti renderöi PSRAM-spriteen mutta siirtää vain muuttuneet rajatut alueet. Perusnäkymän kello, trip ja kilpailualue ovat erillisiä siirtoalueita; muuttumattoman valikon valinta siirtää vain vasemman korostuspalkin.
@@ -153,15 +169,3 @@ stale: bool
 - Ulkoisen näytön tarkkuus ei saa muuttaa pääkompun `DisplayModel`-arvoja.
 - Ulkoinen näyttö ilmaisee lähteen, paikallisen tarkkuuden ja vanhentuneen yhteyden.
 - Nollaus näkyy vasta pääkompun vahvistamassa tilapäivityksessä.
-
-## Issue #7–#9: uudet näyttöarvot
-
-`DisplayModel.displayOn` ohjaa taustavaloa. `tripTenMeterPrecision` on yhteinen
-nopeushystereesin tila; molemmat tripit formatoidaan sen avulla myös BOTH-tilassa.
-Tilan muutos invalidioi trip-alueen myös silloin, kun matka ei muutu.
-Nykyinen nopeuslähde on SpeedCalculatorin hyväksyttyyn pulssiväliin perustuva
-nopeus nollanopeusaikakatkaisuineen; uutta nopeussuodatinta ei lisätä.
-
-`PulseDiagnostics`-sivu saa lukon alla kopioidun laskuri- ja aikaleimatilannekuvan.
-GPIO ja laskettava reuna tulevat board-profiilista. Diagnostiikan päivitysväli
-on 2000 ms; normaali ajonäytön päivitysväli säilyy.

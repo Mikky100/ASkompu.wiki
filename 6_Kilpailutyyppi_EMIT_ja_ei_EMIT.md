@@ -16,10 +16,10 @@ Ajomääräys MAY sisältää lähtöaikaan lisättävän hyvitysajan. Hyvitys t
 ## 6.2 EMIT-JAT ja lisäaika
 
 - Ajomääräys määrittelee lisäajan, esimerkiksi kaksi minuuttia.
-- Ehdotus on JAT-tuloaika plus lisäaika.
-- Käyttäjä saa muuttaa ehdotusta alueella −2…+2 minuuttia alkuperäisestä ehdotuksesta.
-- Aika hyväksytään vaihtopistenapin uudella lyhyellä vapautuksella. Se ei muodosta vaihtopistettä.
-- Aika saa olla menneisyydessä virheen korjaamiseksi.
+- Uusi lähtöaika on tarkka JAT-tuloaika plus lisäaika. Sekunnit säilyvät ja
+  laskenta kiertää oikein vuorokauden yli.
+- Kompu hyväksyy ajan automaattisesti JAT-painalluksesta. Käyttäjä ei muokkaa
+  eikä vahvista aikaa eikä paina vaihtopistettä uudelleen.
 - Jakson ja tripin fyysinen nollapiste on JAT.
 
 ## 6.3 EMIT-JAT + EMIT-MLA
@@ -42,7 +42,7 @@ Ajomääräys MAY sisältää lähtöaikaan lisättävän hyvitysajan. Hyvitys t
 | JAT-tyyppi | Ehdotuksen perusta | Hyväksyntä | Jakson fyysinen nollapiste |
 |---|---|---|---|
 | `MANNED_JAT` | 20 s -säännön tasaminuutti | oikea | JAT |
-| `EMIT_JAT_OFFSET` | tuloaika + lisäaika | vaihtopiste | JAT |
+| `EMIT_JAT_OFFSET` | tarkka tuloaika + lisäaika | automaattinen | JAT |
 | `EMIT_MLA` | tasaminuutti | oikea MLA:ssa | MLA |
 | `EMIT_ULA` | vähintään 20 s JAT:sta | oikea ULA:ssa | ULA |
 

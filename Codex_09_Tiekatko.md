@@ -2,6 +2,10 @@
 
 Molemmat toteutetaan `SegmentOverride`-oliona. Erillistä TK-painiketta, `TK_ON`-tilaa tai automaattista 11→21→31-eskalointia ei ole.
 
+AKK:n sääntöjen lisämääräys ja lisäajo-ohje käyttävät ASkompussa samaa
+`LISÄMÄÄRÄYS`-syöttövirtaa ja samaa `SegmentOverride`-mallia. Käyttöliittymän
+yhteinen käsittely ei yhdistä termien virallista kilpailumerkitystä.
+
 ## Avaaminen
 
 `POINT LONG_START` avaa UI-valinnan ja merkitsee painalluksen kulutetuksi. Saman painalluksen release ei saa tuottaa `PointReached`-tapahtumaa.

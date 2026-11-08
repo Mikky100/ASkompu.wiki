@@ -99,7 +99,7 @@ mmPerPulseFixed: int64
 lateFactor: uint16
 earlyFactor: uint16
 
-debounceMs: uint16                 # default 35
+debounceMs: uint16                 # default 12
 pointLongPressMs: uint16           # default 1200
 longPressDelayMs: uint16
 repeatRateHz: uint16
@@ -118,6 +118,10 @@ externalResetTarget: TripResetTarget # default TRIP_1
 internalResetTarget: TripResetTarget # default TRIP_1
 externalTripSource: TripChannel       # default TRIP_1
 ```
+
+Nykyinen ylös/alas-toistoväli on 50 ms (20 Hz). Oikean navigointipainikkeen
+uuden painalluksen suoja on 180 ms; vaihtopisteen kriittinen suoja säilyy
+500 ms:ssa.
 
 ## SegmentOverride
 

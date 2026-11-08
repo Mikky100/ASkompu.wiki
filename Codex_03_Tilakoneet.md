@@ -7,7 +7,8 @@ IDLE
   └─ start time accepted ─> WAIT_START
 
 WAIT_START
-  ├─ now reaches start ───> RUNNING
+  ├─ now reaches start ───> RUNNING (first segment may remain pending)
+  ├─ point or movement ───> first segment armed
   └─ start time edited ───> WAIT_START (recalculate)
 
 RUNNING
@@ -59,13 +60,31 @@ MAIN_MENU
   └─ AJOMÄÄRÄYS ───────────────> ORDER_ACCESS_PROMPT
 
 ORDER_ACCESS_PROMPT
-  ├─ ylös/alas ────────────────> MUOKKAA ↔ KORVAA
+  ├─ ylös/alas ────────────────> UUSI ↔ MUOKKAA
+  ├─ oikea + UUSI ─────────────> EDIT_ORDER (uusi ajomääräys)
   ├─ oikea + MUOKKAA ──────────> EDIT_ORDER (nykyinen ajomääräys)
-  ├─ oikea + KORVAA ───────────> EDIT_ORDER (uusi ajomääräys)
   └─ vasen ────────────────────> MAIN_MENU
 ```
 
-Oletusvalinta on `MUOKKAA AJOMÄÄRÄYS`. `KORVAA AJOMÄÄRÄYS` aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. `ORDER_ACCESS_PROMPT` ei muuta `CompetitionState`-arvoa eikä aktiivista ajomääräystä.
+`EMIT_JAT_OFFSET` ohittaa käyttäjän `EDIT_START_TIME`-hyväksynnän:
+`finishJat()` laskee tarkan tuloajan + lisäminuutit, hyväksyy sen samalla
+tapahtumalla ja siirtyy suoraan `WAIT_START`- tai `RUNNING`-tilaan.
+`JAT_RESULT` voi silti näkyä UI:n ajastettuna overlayna.
+
+Aktivoimattoman ensimmäisen pistevälin aikana `deltaMs` sisältää vain eron
+jakson lähtöaikaan. Pistevälin ihanneaika lisätään täsmälleen kerran ensimmäisen
+vaihtopistepainalluksen tai liikkeen yhteydessä. DisplayModel näyttää välin
+tällöin `next`-kentässä myös lähtöajan jo täytyttyä.
+
+Oletusvalinta on `UUSI AJOMÄÄRÄYS`. Se aloittaa nykyisen ajomääräyksen
+korvaavan uuden ajomääräyksen kilpailutyypin valinnasta. `MUOKKAA AJOMÄÄRÄYS`
+avaa nykyisen ajomääräyksen. `ORDER_ACCESS_PROMPT` ei muuta
+`CompetitionState`-arvoa eikä aktiivista ajomääräystä.
+
+Muokkauseditorin hierarkia on `STAGE_SELECT -> BROWSE -> SEGMENT_TYPE/VALUE`.
+`STAGE_SELECT` sisältää kilpailutasoisen lähtöajan sekä pistevälien JAT-rajoista
+johdetut jaksot. `BROWSE` rajaa ylös/alas-liikkeen valitun jakson segmentteihin;
+alas viimeisestä ja vasen palaavat kumpikin `STAGE_SELECT`-tilaan.
 
 ## Normaali vaihtopiste ja undo
 
@@ -73,7 +92,10 @@ NORMAL-piste luo `PointUndoSnapshot`-arvon ja kolmen sekunnin määräajan. Vase
 
 ## AT
 
-AT luo tapahtuman ja overlayn. Toinen AT kolmen sekunnin sisällä peruu edellisen. Overlay poistuu matkaehdon täyttyessä, mutta laskenta jatkuu koko ajan.
+AT luo tapahtuman ja overlayn. Toinen AT overlayn ollessa näkyvissä piilottaa
+sen muuttamatta tapahtumalokia. Seuraava AT luo uuden tapahtuman ja näyttää
+uuden ajan. Overlay poistuu myös matkaehdon täyttyessä, mutta laskenta jatkuu
+koko ajan.
 
 ## Lisämääräys/TK
 
@@ -81,18 +103,4 @@ Pitkä vaihtopistepainallus avaa UI-valinnan eikä muodosta domainin vaihtopiste
 
 ## Näytön virta
 
-`displayOn` välitetään coresta näyttöportille, eikä se ole kilpailun päätila.
-`displayOn=false` sammuttaa taustavalon mutta ei tick-, pulssi- tai painiketapahtumien käsittelyä.
-
-## Issue #6 ja #7
-
-ULA/MLA:n uuden jakson `WAIT_START` käyttää nollaa aktiivisen pistevälin
-osuutena. `RUNNING` laskee osuuden normaalista määritelmästä; lisäystä ei tehdä
-kertymää kasvattavana tick-operaationa. Näin viive, takautuva hyväksyntä ja
-lähtöajan korjaus eivät monista lisäystä.
-
-Core omistaa `displayOn`- ja käyttökertakohtaisen `powerButtonEnabled`-tilan.
-Oletukset ovat true ja false. Portti välittää GPIO8:n vakaat muutokset ja
-herättää näytön vakaasta painalluksesta myös silloin, kun normaali toiminto
-toimitetaan vasta vapautuksessa. Normaali painiketoiminto säilyy.
-Asetuksella ei ole NVS-avainta.
+`displayOn` on portin tila, ei kilpailun päätila. `displayOn=false` estää piirtämisen mutta ei tick-, pulssi- tai painiketapahtumien käsittelyä.

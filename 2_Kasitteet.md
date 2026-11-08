@@ -45,7 +45,7 @@ Koodissa käytetään nimiä `delta_ms` ja `deltaSeconds`. Käyttöliittymän ni
 | Tyyppi | Kooditunniste | Periaate |
 |---|---|---|
 | Miehitetty JAT | `MANNED_JAT` | Käyttäjä muokkaa asemalta saatua lähtöaikaa. |
-| EMIT-JAT + lisäaika | `EMIT_JAT_OFFSET` | Ehdotus on JAT-tuloaika plus ajomääräyksen lisäaika. |
+| EMIT-JAT + lisäaika | `EMIT_JAT_OFFSET` | Kompu hyväksyy automaattisesti tarkan JAT-tuloajan plus ajomääräyksen lisäajan. |
 | EMIT-JAT + EMIT-MLA | `EMIT_MLA` | Aika hyväksytään erillisellä MLA-pisteellä. |
 | EMIT-JAT + EMIT-ULA | `EMIT_ULA` | Aika hyväksytään erillisellä ULA-pisteellä. |
 

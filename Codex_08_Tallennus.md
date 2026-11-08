@@ -84,13 +84,29 @@ Android-sovellus
 
 ## Runtime-palautus
 
-Täydellinen sähkökatkosta palautuminen ei kuulu ensimmäiseen vaiheeseen. Rajapinnan SHOULD kuitenkin erottaa:
+ESP32-portti tallentaa etenemissiirtymissä tarkistussummatun runtime-snapshotin
+omaan `askompuRun`-nimiavaruuteensa. Snapshot sidotaan ajomääräyksen sisällöstä
+johdettuun allekirjoitukseen ja sisältää vähintään kilpailu-/jakso-/pisteväli-
+indeksit, hyväksytyn lähtöajan, ihanne- ja matkakertymät, ensimmäisen välin
+aktivoinnin, JAT-palautuksen tiedot sekä mahdollisen aktiivisen
+`SegmentOverride`-tilan. Kirjoituspyyntö muodostetaan vain
+vaihtopisteessä, lähdön aktivoinnissa, JAT-lähtöajan hyväksynnässä tai muussa
+laskentaa muuttavassa hyväksynnässä.
+
+Snapshotin skeema tarkistetaan ja sisältö sidotaan ajomääräyksen
+allekirjoitukseen. Bootissa snapshot asetetaan corelle ennen aktiivisen
+ajomääräyksen aktivointia. Core raportoi portille, hyväksyttiinkö palautus;
+ESP32-portti lokittaa löydetyn, tallennetun ja palautetun tilan sarjaporttiin.
+
+Rajapinta erottaa:
 
 - hitaasti muuttuvat pysyvät asetukset
 - kilpailuprofiili ja ajomääräys
 - tapahtumaloki
 - hetkellinen runtime-snapshot.
 
-Runtime-snapshotin rakenne varaa erilliset arvot `trip1DistanceFixed` ja `trip2DistanceFixed`. Trip 2:n palautuminen täydellisestä sähkökatkosta kuuluu samaan myöhempään crash-safe-päätökseen muun runtime-tilan kanssa.
+Kesken olevan pistevälin pulssikohtaista tilaa, trippejä ja koko tapahtumalokia
+ei kirjoiteta jatkuvasti flashiin; niiden täydellinen crash-safe palautus on
+erillinen jatkokehitys.
 
 Näin crash-safe snapshot voidaan lisätä muuttamatta core-malleja.

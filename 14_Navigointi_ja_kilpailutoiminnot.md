@@ -20,7 +20,15 @@ Katso [Valikko ja syöttö](11_Valikko_ja_syotto) sekä [Kilpailutyyppi](6_Kilpa
 
 ### Olemassa olevan ajomääräyksen avaaminen
 
-Kun päävalikon `AJOMÄÄRÄYS` avataan ja ajomääräys on olemassa, laite kysyy aina ensin `MUOKKAA AJOMÄÄRÄYS` (oletus) tai `KORVAA AJOMÄÄRÄYS`, myös `IDLE`-tilassa. Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen peruuttaa takaisin päävalikkoon. Muokkaus avaa nykyisen ajomääräyksen, kun taas korvaaminen aloittaa uuden ajomääräyksen kilpailutyypin valinnasta. Valintaikkuna ei itsessään muuta kilpailun tilaa tai aktiivista ajomääräystä.
+Kun päävalikon `AJOMÄÄRÄYS` avataan ja ajomääräys on olemassa, laite kysyy
+aina ensin `UUSI AJOMÄÄRÄYS` (oletus) tai `MUOKKAA AJOMÄÄRÄYS`, myös
+`IDLE`-tilassa. Ylös/alas vaihtaa valintaa, oikea vahvistaa ja vasen peruuttaa
+takaisin päävalikkoon. `UUSI AJOMÄÄRÄYS` aloittaa nykyisen ajomääräyksen
+korvaavan uuden ajomääräyksen kilpailutyypin valinnasta. `MUOKKAA AJOMÄÄRÄYS`
+avaa `LÄHTÖAIKA` / `JAKSO [n]` -valinnan. Jakson avaamisen jälkeen ylös/alas
+selaa vain valitun jakson pistevälejä ja viimeisessä pistevälissä alas palaa
+jakson valintaan samoin kuin vasen. Valintaikkuna ei
+itsessään muuta kilpailun tilaa tai aktiivista ajomääräystä.
 
 ## 14.3 Pistevälin ajo
 
@@ -40,7 +48,8 @@ Katso [Näyttö ja käyttöliittymä](4_Naytto_kilpailutila), [Tilat](5_Tilat_ja
 1. AT-painikkeen vapautus tallentaa tapahtuman.
 2. Painallushetken aika korvaa väliaikaisesti aikaeron näytöllä.
 3. Pisteväli, jakso, matka ja aikaero jatkavat muuttumista.
-4. Kolmen sekunnin sisällä tehty uusi AT-painallus peruu edellisen.
+4. AT-ajan ollessa näkyvissä seuraava AT-painallus piilottaa sen muuttamatta
+   tapahtumalokia. Seuraava painallus luo taas uuden AT-tapahtuman.
 5. Näyttö poistuu määritellyn näyttömatkan jälkeen.
 
 Katso [AT:n tilasäännöt](5_Tilat_ja_jakson_kulku#55-at) ja [tapahtumaloki](9_Pisteytys_ja_tallennus).
@@ -51,20 +60,27 @@ Katso [AT:n tilasäännöt](5_Tilat_ja_jakson_kulku#55-at) ja [tapahtumaloki](9_
 2. Painallushetken kellonaika tallennetaan tuloajaksi ja jäädytetään näytölle.
 3. Jo näkyvä aikaero jäädytetään jakson lopputulokseksi.
 4. Tuloaika näytetään normaalikelloa vahvempana; ihanneaikaa ei näytetä.
-5. Tulosvaiheen jälkeen ehdotetaan seuraavan jakson lähtöaikaa.
-6. Käyttäjä muuttaa minuutteja ja hyväksyy JAT-tyypin määräämällä painikkeella.
+5. Tulosvaiheen jälkeen muodostetaan seuraavan jakson lähtöaika.
+6. Muokattavissa JAT-tyypeissä käyttäjä muuttaa minuutteja ja hyväksyy ajan
+   JAT-tyypin määräämällä painikkeella.
 7. Valmistunut jakso nollataan, mutta uuden jakson aika alkaa elää heti
    hyväksyttyyn lähtöaikaan suhteutettuna. Tuleva lähtö näkyy ennakkona,
    mennyt lähtö välittömänä myöhänä; pisteväli vaihtuu lähtöhetkellä.
+8. Yhden leiman EMITin `JAT+AIKA` laskee ja hyväksyy tarkan tuloajan sekä
+   ajomääräyksen lisäminuutit automaattisesti. Tulosoverlay ei pysäytä uuden
+   jakson kelloa.
 
 Katso [JAT-tila](5_Tilat_ja_jakson_kulku#56-jat), [JAT-näyttö](4_Naytto_kilpailutila#45-jat-tulos) ja [JAT-tyypit](6_Kilpailutyyppi_EMIT_ja_ei_EMIT).
 
-## 14.6 Lisämääräys ja tiekatko
+## 14.6 Lisämääräys, lisäajo-ohje ja tiekatko
 
 1. Pitkä vaihtopistepainallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan eikä muodosta vaihtopistettä.
-2. Valitaan korvaava aika ja pistevälialue.
-3. Aktiivinen alue lasketaan uudelleen tallennetusta alkupisteestä.
-4. Muutos ja alkuperäiset arvot tallennetaan tapahtumalokiin.
+2. Kilpailussa saatu lisämääräys tai lisäajo-ohje syötetään samalla
+   `LISÄMÄÄRÄYS`-toiminnolla valitsemalla paperissa annettu korvaava aika ja
+   pistevälialue.
+3. Tiekatkossa valitaan korvaava aika 11, 21 tai 31 minuuttia ja loppupiste.
+4. Aktiivinen alue lasketaan uudelleen tallennetusta alkupisteestä.
+5. Muutos ja alkuperäiset arvot tallennetaan tapahtumalokiin.
 
 Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 
@@ -84,17 +100,6 @@ Katso [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 | Ajonäyttö | avaa valikko | peruu tuoreen pisteen; muuten SPEED-miinustus | avaa `AIKA+-`-korjauksen käynnissä olevalla jaksolla | lyhyt: piste; pitkä: lisämääräys/TK |
 | `AIKA+-` | muuttaa ±10 s | peruu | hyväksyy | ei toimintoa |
 | Valikko | selaa | palaa | avaa/hyväksyy | ei yleistoimintoa |
-| Ajomääräysvalinta (aina olemassa olevalle ajomääräykselle) | vaihtaa muokkaa/korvaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
+| Ajomääräysvalinta (aina olemassa olevalle ajomääräykselle) | vaihtaa uusi/muokkaa | palaa muuttamatta | vahvistaa valinnan | ei toimintoa |
 | Numerosyöttö | muuttaa | edellinen/hylkää | seuraava/hyväksyy | vain erikseen määritellyissä JAT-tiloissa |
 | Maalituloksen kuittaus | ei toimintoa | palaa perusnäkymään | palaa perusnäkymään | ei toimintoa |
-
-## Issue #6–#9: täsmennetyt käyttökulut
-
-- Näyttö syttyy käynnistyksessä; virtapainike on käyttökertakohtaisesti pois.
-  [Painikeasetusten](11_Valikko_ja_syotto) Sammuta näyttö ei pysäytä laskentaa;
-  mikä tahansa näppäin tai ulkoinen nollaus herättää.
-- JAT+ULA/MLA:ssa seuraavan pistevälin aika aktivoituu vasta lähtöhetkellä
-  [laskentamallin](8_Laskentamallit) mukaisesti.
-- Molempien sisäisten trippien tarkkuus vaihtuu [näyttömäärittelyn](4_Naytto_kilpailutila)
-  nopeusrajoilla, muuttamatta laskentatarkkuutta.
-- Pulssihistoria luetaan [diagnostiikan](11_Valikko_ja_syotto) kautta USB:stä.

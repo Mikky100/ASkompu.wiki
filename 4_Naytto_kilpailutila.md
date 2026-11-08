@@ -60,26 +60,22 @@ Tila poistuu vaihtopisteessä tai ajonäkymästä poistuttaessa.
 
 ## 4.3 Tripin näyttötarkkuus
 
-Sisäisen tripnäytön nopeusperusteinen tarkkuus koskee Trip 1:tä ja Trip 2:ta
-myös rinnakkaisnäkymässä. Nopeudesta johdettu tarkkuustila on yhteinen.
+Trip näytetään alle 10 km matkalla metritarkkuudella, esimerkiksi `1.234`.
+Vähintään 10 km matkalla käytetään nelinumeroista 10 metrin muotoa, esimerkiksi
+`12.34`. Sisäinen matka säilyy aina millimetreinä; näyttömuoto ei muuta sitä.
 
-- Käynnistyksen lähtötila on 1 metrin tarkkuus.
-- Suodatettu nopeus yli 31 km/h yhtäjaksoisesti vähintään 1500 ms vaihtaa 10 metrin tarkkuuteen.
-- Suodatettu nopeus alle 29 km/h yhtäjaksoisesti vähintään 1500 ms palauttaa 1 metrin tarkkuuden.
-- Välillä 29–31 km/h, rajat mukaan lukien, tila säilyy. Jos vaihdon ehto keskeytyy, sen viive nollautuu.
+Alle 10 km matkalla pääkompun näyttö vaihtaa esitystarkkuuden nopeuden mukaan.
+Normaalisti näytetään metrit, mutta yli 31 km/h yhtäjaksoisesti 1,5 sekunnin ajan
+siirrytään 10 metrin tarkkuuteen. Metritarkkuuteen palataan vasta alle 29 km/h
+yhtäjaksoisesti 1,5 sekunnin ajan. Nopeusalue 29–31 km/h säilyttää nykyisen
+esitystarkkuuden. Sisäinen millimetriarvo ei muutu.
 
-Alle 10 km:n itseisarvoinen matka näytetään aina kolmella desimaalilla.
-1 metrin tilassa 2343 m näkyy `2.343`. 10 metrin tilassa metrin numeropaikka
-on nolla: sekä 2343 m että 2349 m näkyvät `2.340`, ja 2350 m näkyy `2.350`.
-Arvo katkaistaan kohti nollaa, ei pyöristetä; sama koskee negatiivisia arvoja.
-
-Vähintään 10 km:n itseisarvoinen matka näytetään kuten ennenkin 10 metrin
-tarkkuudella kahdella desimaalilla nopeudesta riippumatta: 12349 m näkyy `12.34`.
-Tasan 10 km näkyy `10.00`. Matkaraja arvioidaan kummallekin tripille erikseen.
-Sisäinen matka säilyy aina millimetreinä; näyttömuoto ei muuta sitä tai kilpailulaskentaa.
-Ulkoisen näytön paikallinen tarkkuusasetus säilyy erillisenä.
-
-Toteutuksen ja testauksen seuranta: [issue #8](https://github.com/Mikky100/ASkompu/issues/8).
+Tarkkuustila on yhteinen Trip 1:lle ja Trip 2:lle myös rinnakkaisnäkymässä.
+Alle 10 km:n itseisarvoinen matka käyttää aina kolmea desimaalia: 10 metrin
+tilassa sekä 2343 m että 2349 m näkyvät `2.340` ja 2350 m näkyy `2.350`.
+Arvo katkaistaan kohti nollaa. Vähintään 10 km:n itseisarvoinen matka näkyy
+nopeudesta riippumatta nykyisessä kahden desimaalin 10 metrin muodossa,
+esimerkiksi 12349 m muodossa `12.34`.
 
 ## 4.4 Trip 2 ja ulkoinen tripnäyttö
 
@@ -120,11 +116,19 @@ JAT-tuloksen oletuskesto on `5 s`; `jatResultSeconds` on säädettävissä väli
 ## 4.6 AT ja maali
 
 - AT näyttää painallushetken `HH:MM:SS` aikaeron paikalla. AT ei jäädytä muuta ajonäyttöä tai laskentaa.
+- Toinen AT-painallus AT-ajan ollessa näkyvissä piilottaa ajan luomatta tai
+  peruuttamatta tapahtumaa. Seuraava painallus luo uuden AT-tapahtuman ja näyttää
+  uuden ajan.
 - AT-näyttö päättyy sivun [Tilat ja jakson kulku](5_Tilat_ja_jakson_kulku) mukaisella näyttömatkalla.
 - Maalissa aikaero ja vaihtopistepainalluksen kellonaika jäädytetään kuten JAT:ssa. Maalituloksessa näytetään selkeästi `MAALI`, jäädytetty kellonaika muodossa `HH:MM:SS` ja kokonaispisteet muodossa `YHTEENSÄ n`.
 - Maalituloksesta vasen tai oikea palaa kilpailun päättävään normaaliin perusnäkymään. Jakso- ja kokonaispisteet sekä tapahtumat säilyvät tulosvalikossa.
 - `WAIT_START`-tilan ajonäkymässä ei näytetä erillistä `ODOTA LÄHTÖÄ`- tai `ODOTA LÄHTÖAIKAA` -tekstiä; lähtöä edeltävä aikaero ja muu ajonäyttö riittävät ilmaisemaan tilan.
 - `WAIT_START`-tilassa alkava pisteväli näytetään oikeanpuoleisessa seuraavan pistevälin kentässä. JAT:n jälkeisessä odotuksessa kuljettaja näkee näin heti uuden jakson ensimmäisen pistevälin.
+- Sama seuraavan pistevälin esitys säilyy, kun lähtöaika on jo saavutettu mutta
+  ensimmäistä väliä ei ole vielä aktivoitu vaihtopisteellä tai liikkeellä.
+- JAT-lähtöaikanäkymässä lähtöaika ja nykyinen kello näytetään yhtä aikaa
+  sekunnin tarkkuudella. Automaattisen `JAT+AIKA`-lähdön tulosnäkymä näyttää
+  hyväksytyn lähtöajan, nykyisen kellon sekä pienempänä tuloajan ja aikaeron.
 
 ## 4.7 Valikko- ja muokkausnäkymät
 

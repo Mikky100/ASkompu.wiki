@@ -11,9 +11,16 @@ Vaihtopistenapin pitkä painallus avaa valinnan:
 
 Ylös/alas vaihtaa valintaa, oikea avaa ja vasen peruuttaa. Pitkä painallus ei muodosta vaihtopistettä. Erillistä TK-nappia ei ole.
 
-## 12.2 Lisämääräys
+## 12.2 Lisämääräys ja lisäajo-ohje
 
-- Lisämääräys korvaa valitun pistevälin tai pistevälialueen ajoajalla.
+AKK:n säännöissä lisämääräys ja lisäajo-ohje ovat eri ajomääritteitä.
+ASkompussa ne syötetään kuitenkin samalla `LISÄMÄÄRÄYS`-toiminnolla, koska
+molemmissa käyttäjä korvaa paperissa ilmoitetun alueen alkuperäisen laskennan
+annetulla ajoajalla. Tämä käyttöliittymän yhteinen toiminto ei muuta
+kilpailusääntöjen mukaista eroa eikä sitä, missä tilanteessa kumpaakin ohjetta
+saa käyttää.
+
+- Lisämääräys tai lisäajo-ohje korvaa valitun pistevälin tai pistevälialueen ajoajalla.
 - Ajoaika on 1–3599 sekuntia ja näytetään muodossa `M:SS`.
 - `0:00` ei kelpaa.
 - Alku voi olla aktiivisen tai tulevan pistevälin alku.

@@ -24,7 +24,18 @@ Vähimmäissisältö:
 4. jaksojen pisteet, kokonaispisteet ja tapahtumien katselu
 5. näyttöasetukset
 6. tripit ja ulkoisen tripnäytön lähde
-7. painike- ja muut järjestelmäasetukset.
+7. painike- ja muut järjestelmäasetukset (`JÄRJESTELMÄ`)
+8. `SAMMUTA NÄYTTÖ`.
+
+`SAMMUTA NÄYTTÖ` on tarkoituksella heti `JÄRJESTELMÄ`-kohdan jälkeen
+päävalikon viimeisenä kohtana. Ajonäkymässä ylös avaa sen suoraan ensimmäiseksi.
+Toiminto sammuttaa vain taustavalon; laskenta ja tapahtumien käsittely jatkuvat,
+ja mikä tahansa painike herättää näytön.
+
+`JÄRJESTELMÄ -> PAINIKEASETUKSET` sisältää istuntokohtaisen valinnan
+`VIRTAPAINIKE: POIS / PÄÄLLE`. Oletus on jokaisen käynnistyksen jälkeen `POIS`,
+eikä valintaa tallenneta pysyvästi. Kun valinta on päällä, fyysinen valokytkin
+ohjaa näyttöä; kun se on pois, kytkin ei sammuta näyttöä.
 
 Näyttöasetukset:
 
@@ -83,26 +94,43 @@ Pistevälien syöttö etenee järjestyksessä 1, 2, 3… Käyttäjä tuntee ajom
 
 Syöttö voi käyttää kiinteitä numeropaikkoja, mutta katselu- ja ajonäkymä jättää minuutin etunollan pois.
 
-### Vaihe C: jatkotoiminto
+### Vaihe C: seuraava valinta
 
-Viimeisen numeron jälkeen valitaan:
+Viimeisen numeron jälkeen ei kysytä erikseen `SEURAAVA` / `JAT` / `MAALI`.
+Valitaan suoraan:
 
-1. `SEURAAVA` (oletus)
-2. `JAT`
-3. `MAALI`, kun ajomääräys päätetään.
+1. `AIKA` (oletus), joka päättää nykyisen välin normaalipisteeseen ja avaa
+   seuraavan TIME-välin arvon
+2. `NOPEUS`, joka päättää nykyisen välin normaalipisteeseen ja avaa seuraavan
+   SPEED-välin arvon
+3. `MITTIS`, joka päättää nykyisen välin normaalipisteeseen ja avaa seuraavan
+   MITTIS-välin referenssimatkan ja ajan; valinta ohitetaan, jos mittis on jo
+   syötetty
+4. `MAALI`, kun ajomääräys päätetään
+5. `JAT`, joka avaa kilpailutyypin mukaiset JAT-parametrit.
 
-Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) mukaiset parametrit. MITTIS on määräystyyppi eikä jatkotoiminto. Se sisältää yhden pistevälin 1000–9999 metrin referenssimatkan ja TIME-muotoisen ajoajan; MITTIS-ajaksi ei voi valita SPEED-määräystä.
+Valinta kiertää molempiin suuntiin. Oletuksesta `AIKA` alas tulee `NOPEUS` ja
+ylös `JAT`; `JAT`-kohdasta ylöspäin tulee `MAALI`. `MITTIS` ohitetaan kierrossa,
+kun ajomääräyksessä on jo mittis.
+
+MITTIS säilyy määräystyyppinä ja vanhojen ajomääräysten datamalli säilyy
+muuttumattomana.
 
 ## 11.4 Ajomääräyksen muokkaus
 
 - Aina kun ajomääräys on olemassa, muokkaukseen siirrytään kohdan 11.2 `MUOKKAA AJOMÄÄRÄYS` -valinnalla. Kokonaan uuden ajomääräyksen tekemiseen käytetään oletuksena valittua `UUSI AJOMÄÄRÄYS` -toimintoa.
-- Ennen kilpailua muokkaus alkaa ensimmäisestä pistevälistä.
-- Kilpailun aikana muokkaus alkaa aktiivisesta pistevälistä.
+- Muokkaus avautuu näkymään `JAKSO [1]`. Ylös tästä valitsee kilpailutasoisen
+  `LÄHTÖAIKA`-kohdan ja alas myöhemmät jaksot.
+- Oikea avaa valitun jakson ensimmäisen pistevälin. Ylös/alas selaa vain tämän
+  jakson pistevälejä.
 - Yksittäinen aktiivinen tai tuleva pisteväli voidaan korjata.
 - Hyväksytty muutos jää voimaan eteenpäin siirryttäessä.
 - Pitkä vasen hylkää vain keskeneräisen pistevälimuutoksen kilpailun aikana.
 - Jos keskeneräisessä ajomääräyksessä ei ole maalia, pitkä vasen kysyy keskeytyksen: vasen = ei, oikea = kyllä.
-- Ajomääräyksen selaus alkaa kilpailun lähtöajasta muodossa `LÄHTÖ HH:MM`. Sen jälkeen pistevälit selataan ylös/alas. Kilpailun aikana näkymä MAY avautua aktiiviseen pisteväliin.
+- Jakson viimeisessä pistevälissä alas palaa jakson valintaan samoin kuin vasen.
+- `LÄHTÖAIKA` avaa koko kilpailun `HH:MM`-lähtöajan muokkauksen. Hyväksytty aika
+  tallennetaan `RouteOrder`-rakenteeseen ja ajomääräys aktivoidaan uudelleen
+  samalla tavoin kuin muu hyväksytty ajomääräysmuutos.
 - MITTIS-rivi näyttää sekä referenssimatkan että saman välin syötetyn ajan, myös viimeisenä pistevälinä.
 - Ensimmäinen pisteväli esitetään `L-1` ja maali päätepisteenä `M`, esimerkiksi `3-M`.
 - Oikea avaa valitun pistevälin muokkaukseen.
@@ -110,18 +138,24 @@ Oikea hyväksyy valinnan. `JAT` avaa [kilpailutyypin](6_Kilpailutyyppi_EMIT_ja_e
 
 ## 11.5 JAT-lähtöajan syöttö
 
-- Näytetään ehdotettu `HH:MM:00`.
+- `EMIT_JAT_OFFSET` laskee ja hyväksyy tarkan tuloajan sekä ajomääräyksen
+  lisäminuutit automaattisesti. Sillä ei avata muokkaus- tai vahvistusvaihetta.
+- Muiden JAT-tyyppien lähtöaikanäkymässä näytetään yhtä aikaa ehdotettu
+  lähtöaika ja nykyinen kello sekunnin tarkkuudella.
 - Kursori on minuuteissa.
 - Ylös/alas muuttaa aikaa yhden minuutin ja tunnit vaihtuvat ylivuodossa.
-- Oikea hyväksyy, paitsi `EMIT_JAT_OFFSET`, jossa vaihtopiste hyväksyy.
+- Oikea hyväksyy muokattavien JAT-tyyppien ajan.
 - Vasen hylkää muutoksen.
 - Näytöllä MAY näkyä pienempänä nykyinen kellonaika, JAT-tuloaika ja lopullinen aikaero.
 - Hyväksymisen jälkeen JAT-tuloaika poistuu näytöltä.
 - JAT-valintojen käyttöliittymätekstit ovat `JAT+AIKA`, `JAT+MLA` ja `JAT+ULA`. Domainin `JatType`-tunnisteet säilyvät ennallaan.
 
-## 11.6 Lisämääräys ja tiekatko
+## 11.6 Lisämääräys, lisäajo-ohje ja tiekatko
 
-Vaihtopisteen pitkä painallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan. Ylös/alas vaihtaa, oikea avaa ja vasen peruuttaa. Varsinaiset säännöt ovat sivulla [Lisämääräys ja tiekatko](12_Tiekatko_TK).
+Vaihtopisteen pitkä painallus avaa `LISÄMÄÄRÄYS` / `TIEKATKO` -valinnan.
+Kilpailussa saatu lisämääräys tai lisäajo-ohje syötetään samalla
+`LISÄMÄÄRÄYS`-toiminnolla. Ylös/alas vaihtaa, oikea avaa ja vasen peruuttaa.
+Varsinaiset säännöt ovat sivulla [Lisämääräys ja tiekatko](12_Tiekatko_TK).
 
 
 ## 11.7 Tripit ja ulkoinen tripnäyttö
@@ -150,39 +184,19 @@ Trip-valikon vähimmäissisältö:
 - `TAPAHTUMAT` selaa tapahtumia järjestyksessä ja ilmaisee perutun tapahtuman yksiselitteisesti.
 - Ylös/alas selaa ja vasen palaa tulosvalikkoon. Erillistä `TAKAISIN`-valintaa ei lisätä.
 
-## 11.9 Painikeasetukset ja näytön sammutus
+## 11.9 Pulssidiagnostiikka
 
-Nykyisen valikkorakenteen polku on `JÄRJESTELMÄ → PAINIKEASETUKSET`.
+`JÄRJESTELMÄ -> DIAGNOSTIIKKA -> oikea` avaa pulssidiagnostiikan. Näkyvissä
+ovat kerroin, minimipulssiväli, havaitut, hyväksytyt, hylätyt ja corelle
+välitetyt reunat, viimeiset välit, ikä, minimi/maksimi, taajuus, nopeus,
+ylivuodot ja 32 näytteen historian tila.
 
-- `VIRTAPAINIKE: POIS / PÄÄLLE`: oikea vaihtaa toimintoa. Oletus jokaisessa
-  käynnistyksessä on pois; asetusta ei tallenneta NVS:ään.
-- `SAMMUTA NÄYTTÖ`: oikea sammuttaa näytön virtapainikeasetuksesta riippumatta.
-- Mikä tahansa vakaa näppäinpainallus tai ulkoinen nollaus herättää näytön.
-  Normaali painiketoiminto säilyy, myös ulkoisen nollauksen kohde ja pito.
-- Näytön sammutus ei pysäytä kelloa, trippien kertymistä tai kilpailua.
+- Alas nollaa vain diagnostiikan seurantajakson.
+- Oikea jäädyttää historian ja käynnistää ei-estävän USB-raportin.
+- Vasen palaa yleisdiagnostiikkaan.
+- USB-komennot ovat `p` (raportti) ja `r` (diagnostiikan nollaus).
 
-## 11.10 Pulssidiagnostiikka
-
-`JÄRJESTELMÄ → DIAGNOSTIIKKA → oikea` avaa pulssisivun. Näkyvissä ovat kerroin,
-minimipulssiväli, havaitut/hyväksytyt/hylätyt/välitetyt, viimeiset erilliset
-havaittu- ja hyväksytty-välit, ikä, min/max, taajuus, nopeus ja ylivuodot.
-Alas nollaa vain seurantajakson; oikea jäädyttää historian ja tulostaa sen
-USB-sarjaporttiin. Vasen palaa yleisdiagnostiikkaan. USB-komennot ovat
-`p` (tilannekuva ja historia) sekä `r` (vain diagnostiikan nollaus).
-
-32 näytteen rengaspuskuri säilyttää viimeiset reunat. Vähintään 1,8-kertainen
-hyväksytty pulssiväli jäädyttää ensimmäisen poikkeaman ympäristön, myös sitä
-edeltävät reunat. Todellinen hidastuminen voi tuottaa saman vihjeen: kyse ei
-ole puuttuvan pulssin todisteesta. Uusi jakso aloitetaan nollauksella.
-Jäädytyksen jälkeen tallentamatta jätetyt näytteet ja rullaavan historian
-ylikirjoitukset raportoidaan erikseen. Pulssilaskurit jatkavat aina.
-
-Havaitut reunat tarkoittavat ISR:n näkemiä reunoja. Ne eivät mittaa nastalle
-saapumattomia tai ISR:ltä puuttuneita fyysisiä pulsseja. Hyväksyttyjen ja
-välitettyjen ero sisältää pääsilmukkaan odottavat pulssit; pysäytetyn ja
-tyhjennetyn jakson lopussa lukujen pitää täsmätä ilman ylivuotoa.
-Nollausrajalla odottava pulssierä toimitetaan normaaliin matkalaskentaan,
-mutta kuuluu diagnostiikassa päättyvään jaksoon. Suodatinta, kalibrointia,
-trippejä tai kilpailumatkoja ei nollata. Aikaleimat ja pulssivälit ovat
-uint32-mikrosekunteja; erotus käsittelee kiertymisen modulo 2^32 (noin 71,6 min).
-Sitä pidempi yksittäinen väli/ikä ei ole tästä aikaleimasta yksikäsitteinen.
+Diagnostiikan nollaus ei muuta suodatinta, kalibrointia, trippien arvoja,
+kilpailumatkoja tai kilpailun tilaa. Ensimmäinen vähintään 1,8-kertainen
+hyväksytty pulssiväli jäädyttää historian tutkittavaksi; tämä on vihje, ei
+yksinään todiste puuttuneesta fyysisestä pulssista.

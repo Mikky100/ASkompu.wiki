@@ -1,6 +1,7 @@
 ## AS-kompu
 
 - [Etusivu](Home)
+- [Kilpailupäivän pikaohje](Kilpailupaivan_pikaohje)
 - [1. Tavoite](1_Tavoite_ja_kayttoymparisto)
 - [2. Käsitteet](2_Kasitteet)
 - [3. Laitteisto ja painikkeet](3_Laitteisto_ja_painikkeet)

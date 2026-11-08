@@ -64,4 +64,11 @@ JAT-tapahtumassa `clockTime` on tuloaika ja `deltaMs` lopullinen pysäytetty aik
 - Tapahtumat säilytetään järjestyksessä eikä hyväksyttyä historiaa kirjoiteta hiljaisesti uudelleen.
 - Peruttu tapahtuma merkitään perutuksi; se voidaan säilyttää auditointia varten.
 - Pisteytyksen pitää olla uudelleen laskettavissa tallennetusta `StageResult`- ja tapahtumadatasta.
-- RAM-repository ei palauta kilpailuhistoriaa sähkökatkon tai uudelleenkäynnistyksen jälkeen. Pysyvyyden tarkka sähkökatkosuojaus on rajattu myöhempään vaiheeseen.
+- Vaihtopisteissä ja muissa olennaisissa etenemissiirtymissä tallennetaan
+  tarkistussummattu runtime-snapshot NVS:ään. Se sisältää ajomääräyksen
+  allekirjoituksen, kilpailu- ja jaksoindeksit, hyväksytyn lähtöajan,
+  laskentakertymät sekä JAT-odotuksen tiedot. Pulssit tai loop eivät kirjoita
+  flashia. Aktiivisen lisämääräyksen tai tiekatkon laskentatila kuuluu
+  snapshotiin. Snapshot tyhjennetään maalissa ja uuden ajomääräyksen yhteydessä.
+- Täydellinen pysyvä tapahtumahistoria ja kesken olevan pistevälin jokaisen
+  pulssin crash-safe säilytys eivät vielä kuulu tähän snapshotiin.

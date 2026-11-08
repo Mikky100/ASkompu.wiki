@@ -25,6 +25,9 @@ Valikko- ja ilmoitusnäkymät ovat päätilan päälle tulevia UI-tiloja. AT ei 
 
 - Lähdössä ei paineta vaihtopistenappia.
 - Kun lähtöaika on asetettu, aikaero voidaan näyttää jo ennen lähtöä ennakkona.
+- Ennen lähtöä näytettävä arvo on aika seuraavan jakson alkuun. Ensimmäisen
+  pistevälin ihanneaikaa ei lisätä ennen vaihtopistepainallusta tai ensimmäistä
+  liikkeen muodostavaa matkapulssia.
 - Lähtöhetkellä jakso jatkuu saumattomasti `RUNNING`-tilaan.
 - Jos hyväksytty lähtöaika on menneisyydessä, laskenta tehdään takautuvasti tallennetusta historiasta eikä myöhästymistä hyvitetä.
 - Ennen lähtöaikaa ajettu kilpailumatka huomioidaan sivun [Kilpailutyyppi](6_Kilpailutyyppi_EMIT_ja_ei_EMIT) määrittelemästä fyysisestä nollapisteestä alkaen.
@@ -49,7 +52,8 @@ Normaali vaihtopiste voidaan perua noin kolmen sekunnin ajan. Näytetään `← 
 - AT-painikkeen vapautus tallentaa AT-tapahtuman sekunnin tarkkuudella.
 - AT ei katkaise pisteväliä, jaksoa, aikaa tai matkaa.
 - Painallushetken `HH:MM:SS` näytetään aikaeron paikalla.
-- Uusi AT-painallus kolmen sekunnin kuluessa peruu edellisen eikä muodosta uutta AT:ta.
+- Jos AT-aika on näkyvissä, seuraava AT-painallus piilottaa sen muuttamatta
+  tapahtumalokia. Kun AT-aika ei ole näkyvissä, painallus luo uuden AT-tapahtuman.
 - AT-näyttömatkan laskenta alkaa, kun nopeus on enintään 3,6 km/h yhtäjaksoisesti yhden sekunnin ajan.
 - Näyttö poistuu, kun eteen- ja taaksepäin ajetun matkan itseisarvoinen kertymä saavuttaa `atDisplayDistanceM`-arvon.
 - `atDisplayDistanceM` on 1–20 m, oletus 10 m.
@@ -78,11 +82,20 @@ Tuloksen jälkeen:
    tuleva lähtö näkyy ennakkona, mennyt lähtö myöhänä, ja pisteväli aktivoituu
    lähtöhetkellä.
 
+`EMIT_JAT_OFFSET` on poikkeus kohtiin 1–3: kompu laskee ja hyväksyy uuden
+lähtöajan automaattisesti jo JAT-painalluksesta. JAT-tulos saa jäädä näkyviin
+asetetuksi ajaksi overlayna, mutta kilpailumoottori ei odota käyttäjän
+hyväksyntää.
+
 Vaihtopistenappi ei tee normaalia vaihtopistettä hyväksymisen ja lähtöajan välillä. Hyväksyttyä aikaa voi korjata ennen lähtöä lyhyellä oikealla; vanha aika pysyy voimassa uuden hyväksymiseen asti.
 
 Jos lähtöaika täyttyy muokkausnäkymässä, ehdotettu aika vilkkuu 0,5 s näkyvissä ja 0,5 s piilossa, kunnes se hyväksytään tai muokkaus hylätään.
 
 ## 5.7 Lähtöajan ehdotus
+
+- Yhden leiman EMITin `EMIT_JAT_OFFSET` (`JAT+AIKA`): uusi lähtöaika on tarkka
+  tuloaika + ajomääräyksen kokonaiset lisäminuutit. Sekunnit säilyvät myös
+  vuorokauden vaihtuessa, eikä käyttäjältä kysytä hyväksyntää.
 
 - Jos seuraavaan tasaminuuttiin on vähintään 20 sekuntia, ehdotetaan sitä.
 - Jos aikaa on alle 20 sekuntia, ehdotetaan sitä seuraavaa tasaminuuttia.
@@ -99,16 +112,3 @@ Maalin vaihtopistepainallus toimii jakson päättämisen osalta kuten JAT, mutta
 - uutta lähtöaikaa ei ehdoteta
 - kokonaispisteet lasketaan
 - maalitulos näytetään, kun sen sisältö on määritelty.
-
-## Issue #6 ja #7: lähdön ja näyttövirran täsmennykset
-
-Jokaisessa sähkönkytkennässä näyttö syttyy ja virtapainiketoiminto on pois.
-Sitä ei palauteta pysyvästä muistista. Näytön voi sammuttaa valikosta ja
-mikä tahansa näppäin tai ulkoinen nollaus herättää sen pysäyttämättä laskentaa.
-
-JAT+ULA/MLA:n jälkeistä pistevälin ihanneaikaa ei lisätä saapumisessa,
-tulosvaiheessa, lähtöajan muokkauksessa eikä hyväksytyn tulevan lähtöajan
-odotuksessa. Odotuksen aikaero on lähtöaikaan jäljellä oleva aika. Vasta
-lähtöhetkellä pistevälin osuus aktivoituu kerran. Saapuminen 11:23:34,
-lähtö 11:25:00 ja TIME 5:00 tuottavat tavoiteajan 11:30:00. Toistuva tick
-tai lähtöajan korjaus ei monista lisäystä. Fyysinen nollapiste säilyy ennallaan.
